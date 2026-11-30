@@ -345,6 +345,9 @@ button {
   padding:9px 11px;
   border-radius:9px
 }
+.beer-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+.delete-btn{color:#f08b8b;border-color:rgba(240,139,139,.45)}
+@media(max-width:560px){.beer-row-actions{grid-column:2/-1}.beer-row-actions .edit-btn{padding:8px 9px;font-size:12px}}
 .order-row {
   grid-template-columns:1fr auto auto
 }
