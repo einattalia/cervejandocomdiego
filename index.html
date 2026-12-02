@@ -2047,6 +2047,32 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
   #monthlySelectionTitle{font-size:clamp(2.8rem,13vw,4.2rem)!important;line-height:.9!important}
 }
 </style>
+<style id="monthly-selection-and-about-position">
+/* Alinha a Seleção do mês à mesma margem usada pelas demais seções */
+#selecao-do-mes .shell{
+  width:min(1440px,94vw)!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+#monthlySelectionTitle{
+  display:block!important;
+  width:100%!important;
+  margin-left:0!important;
+  text-align:left!important;
+}
+/* Desloca a foto para a direita sem invadir a coluna do texto */
+@media(min-width:901px){
+  .about-photo-pair{
+    width:calc(100% - clamp(20px,3vw,40px))!important;
+    margin-left:clamp(20px,3vw,40px)!important;
+  }
+}
+@media(max-width:900px){
+  .about-photo-pair{margin-left:0!important;width:100%!important}
+}
+</style>
 </head>
 <body class="theme-light">
 <section id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageQuestion">
