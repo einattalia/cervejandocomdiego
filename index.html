@@ -2225,6 +2225,19 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
   transform:none!important;
 }
 </style>
+<style id="remove-stray-monthly-selection-rule">
+#selecao-do-mes::before,
+#selecao-do-mes::after,
+#selecao-do-mes .shell::before,
+#selecao-do-mes .shell::after,
+#monthlySelectionTitle::before,
+#monthlySelectionTitle::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+</style>
 </head>
 <body class="theme-light">
 <section id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageQuestion">
