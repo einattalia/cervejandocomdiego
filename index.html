@@ -2063,18 +2063,7 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 </div>
 </section>
 
-<section class="beer-quiz" id="diegão-o-que-eu-bebo" aria-labelledby="quizTitle">
-<div class="shell quiz-shell">
-<div class="quiz-copy"><span class="eyebrow">Seleção do Diegão em 3 perguntas</span><h2 id="quizTitle">Diegão,<br><span>o que eu bebo?</span></h2><p>Responde sem pensar demais. A gente cruza seu momento com os rótulos disponíveis.</p></div>
-<div class="quiz-card" id="beerQuiz">
-<div class="quiz-progress"><span id="quizStepLabel">Pergunta 1 de 3</span><i><b id="quizProgressBar"></b></i></div>
-<div class="quiz-question" data-step="0"><h3>Hoje você quer algo…</h3><div class="quiz-options"><button data-value="leve">Leve</button><button data-value="equilibrado">Equilibrado</button><button data-value="intenso">Intenso</button></div></div>
-<div class="quiz-question" data-step="1" hidden><h3>Qual caminho parece melhor?</h3><div class="quiz-options"><button data-value="refrescante">Refrescante</button><button data-value="maltado">Maltado</button><button data-value="lupulado">Lupulado</button><button data-value="frutado">Frutado</button></div></div>
-<div class="quiz-question" data-step="2" hidden><h3>Qual é o plano?</h3><div class="quiz-options"><button data-value="de-boa">Beber de boa</button><button data-value="diferente">Experimentar algo diferente</button><button data-value="harmonizar">Harmonizar</button><button data-value="galera">Levar pra galera</button></div></div>
-<div class="quiz-results" id="quizResults" hidden><span class="eyebrow">O Diegão separou essas pra você.</span><div class="quiz-result-grid" id="quizResultGrid"></div><div class="quiz-result-actions"><button type="button" id="quizRestart">Refazer escolhas</button><a href="#dicas">Ainda na dúvida? Pergunta pro Diegão</a></div></div>
-</div>
-</div>
-</section>
+
 
 <section class="how-section" id="como-funciona">
 <div class="shell">
@@ -2189,7 +2178,7 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 <span class="eyebrow">Dicas do Diegão</span>
 <h2>Quer falar comigo? <span>Pergunta pro Diegão.</span></h2>
 <p>Tem uma dúvida específica, quer uma indicação mais pessoal ou não encontrou o que procurava? Me conta por e-mail e eu te respondo.</p>
-<a class="tips-back-catalog" href="#diegão-o-que-eu-bebo">Prefere uma resposta rápida? Faça o quiz</a>
+<a class="tips-back-catalog" href="#catalogo">Prefere escolher por conta própria? Explore o catálogo</a>
 </div>
 <form class="tips-form" id="tipsForm">
 <label>Seu nome<input autocomplete="name" id="tipName" maxlength="80" placeholder="Seu nome" required="" type="text"/></label>
@@ -3073,43 +3062,7 @@ checkoutWhats?.addEventListener('click',event=>{
 
 renderCart();
 
-// ===== v20.6 · Jornada de descoberta + quiz =====
-const quizState=[];
-const quiz=document.getElementById('beerQuiz');
-const quizQuestions=[...(quiz?.querySelectorAll('.quiz-question')||[])];
-const quizResults=document.getElementById('quizResults');
-const quizGrid=document.getElementById('quizResultGrid');
-const quizLabel=document.getElementById('quizStepLabel');
-const quizBar=document.getElementById('quizProgressBar');
-function beerDataFromCard(card){
-  const modal=modalForCard(card); if(!modal) return null;
-  return {card,modal,id:card.dataset.target||card.dataset.modal,intensity:readMetric(modal,'Intensidade'),bitterness:readMetric(modal,'Amargor'),profile:readProfile(modal),style:normalizeSpec(modal.querySelector('.modal-info h3')?.textContent||''),title:modal.querySelector('.modal-info h2')?.textContent||'',image:modal.querySelector('.modal-can')?.getAttribute('src')||card.querySelector('img')?.getAttribute('src')||'',stock:!card.querySelector('.card-add')?.disabled};
-}
-function scoreQuizBeer(beer,answers){
-  let score=0; const [mood,path,plan]=answers;
-  if(mood==='leve' && (beer.intensity.includes('leve')||beer.bitterness.includes('baixo'))) score+=4;
-  if(mood==='equilibrado' && (beer.intensity==='media'||beer.bitterness==='medio')) score+=4;
-  if(mood==='intenso' && beer.intensity.includes('intensa')) score+=4;
-  if(path==='refrescante' && (beer.profile.includes('refresc')||beer.style.includes('pilsen')||beer.intensity.includes('leve'))) score+=4;
-  if(path==='maltado' && (beer.profile.includes('malt')||beer.profile.includes('caramelo')||beer.profile.includes('torrado')||beer.style.includes('porter'))) score+=4;
-  if(path==='lupulado' && (beer.profile.includes('lupulado')||beer.bitterness.includes('alto')||beer.style.includes('ipa'))) score+=4;
-  if(path==='frutado' && (beer.profile.includes('frut')||beer.profile.includes('tropical')||beer.profile.includes('citr'))) score+=4;
-  if(plan==='de-boa' && (beer.intensity.includes('leve')||beer.bitterness.includes('baixo'))) score+=2;
-  if(plan==='diferente' && !beer.style.includes('pilsen')) score+=2;
-  if(plan==='harmonizar' && (beer.profile.includes('malt')||beer.profile.includes('torrado')||beer.intensity.includes('intensa'))) score+=2;
-  if(plan==='galera' && !beer.intensity.includes('muito intensa')) score+=2;
-  return score;
-}
-function renderQuizResults(){
-  const beers=cards.map(beerDataFromCard).filter(b=>b&&b.stock).map(b=>({...b,score:scoreQuizBeer(b,quizState)})).sort((a,b)=>b.score-a.score).slice(0,3);
-  const lines=['Eu começaria por essa.','Se quiser ousar um pouco.','Se quiser ir sem medo.'];
-  quizGrid.replaceChildren();
-  beers.forEach((beer,i)=>{const item=createNode('article','quiz-pick'); const img=document.createElement('img');img.src=beer.image;img.alt=''; const copy=document.createElement('div');copy.append(createNode('strong','',beer.title),createNode('span','',lines[i])); const btn=createNode('button','', 'Ver cerveja');btn.type='button';btn.addEventListener('click',()=>openBeerModal(beer.id));item.append(img,copy,btn);quizGrid.append(item)});
-  quizQuestions.forEach(q=>q.hidden=true); quizResults.hidden=false; quizLabel.textContent='Sua seleção';quizBar.style.width='100%';
-}
-quizQuestions.forEach((question,index)=>question.querySelectorAll('button[data-value]').forEach(btn=>btn.addEventListener('click',()=>{quizState[index]=btn.dataset.value;if(index<2){question.hidden=true;quizQuestions[index+1].hidden=false;quizLabel.textContent=`Pergunta ${index+2} de 3`;quizBar.style.width=`${(index+2)*33.34}%`;}else renderQuizResults();})));
-document.getElementById('quizRestart')?.addEventListener('click',()=>{quizState.length=0;quizResults.hidden=true;quizQuestions.forEach((q,i)=>q.hidden=i!==0);quizLabel.textContent='Pergunta 1 de 3';quizBar.style.width='33%'});
-document.querySelectorAll('[data-open-quiz]').forEach(btn=>btn.addEventListener('click',()=>document.getElementById('diegão-o-que-eu-bebo')?.scrollIntoView({behavior:'smooth'})));
+
 document.querySelectorAll('[data-quick-selection]').forEach(btn=>btn.addEventListener('click',()=>applyCatalogFilter(btn.dataset.quickSelection,{scroll:true})));
 
 const tipsForm=document.getElementById('tipsForm');
