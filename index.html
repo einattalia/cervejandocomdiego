@@ -2553,7 +2553,7 @@ function renderKitCatalog(){
     const imageDialog=document.getElementById('kitImageDialog'),fullImage=document.getElementById('kitImageDialogFull');
     const openImage=()=>{if(!imageDialog||!fullImage)return;fullImage.src=image.src;fullImage.alt=image.alt;imageDialog.showModal()};
     imageButton.addEventListener('click',openImage);
-    card.addEventListener('click',event=>{if(!event.target.closest('button:not(.kit-image-trigger),select,a'))openImage()});
+    card.addEventListener('click',event=>{if(!event.target.closest('button,select,a'))openImage()});
     if(imageDialog&&!imageDialog.dataset.bound){imageDialog.dataset.bound='true';document.getElementById('kitImageDialogClose')?.addEventListener('click',()=>imageDialog.close());imageDialog.addEventListener('click',event=>{if(event.target===imageDialog)imageDialog.close()})}
     const info=createNode('div','kit-card-info');
     const title=baseTitle(kit);
