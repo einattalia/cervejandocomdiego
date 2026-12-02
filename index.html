@@ -2226,6 +2226,12 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 }
 </style>
 <style id="remove-stray-monthly-selection-rule">
+/* Remove o traço decorativo curto no fim da seção inicial */
+#inicio.hero::after{
+  content:none!important;
+  display:none!important;
+}
+/* A seção Seleção do mês não recebe elementos decorativos extras */
 #selecao-do-mes::before,
 #selecao-do-mes::after,
 #selecao-do-mes .shell::before,
