@@ -2073,6 +2073,34 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
   .about-photo-pair{margin-left:0!important;width:100%!important}
 }
 </style>
+<style id="about-image-final-position">
+/* Alinha a foto do Diego ao recuo visual do conteúdo */
+.about-photo-pair{
+  justify-self:start!important;
+  margin-left:clamp(52px,6vw,88px)!important;
+  width:calc(100% - clamp(52px,6vw,88px))!important;
+}
+@media(max-width:900px){
+  .about-photo-pair{
+    justify-self:start!important;
+    margin-left:clamp(32px,8vw,64px)!important;
+    width:calc(100% - clamp(32px,8vw,64px))!important;
+  }
+}
+@media(max-width:560px){
+  .about-photo-pair{
+    margin-left:28px!important;
+    width:calc(100% - 28px)!important;
+  }
+}
+/* A Seleção do mês usa exatamente a mesma caixa de alinhamento dos demais .shell */
+#selecao-do-mes .shell{
+  width:min(1440px,94vw)!important;
+  margin-inline:auto!important;
+  padding-inline:0!important;
+}
+#monthlySelectionTitle{text-align:left!important;margin-inline:0!important}
+</style>
 </head>
 <body class="theme-light">
 <section id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageQuestion">
