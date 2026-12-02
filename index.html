@@ -2023,6 +2023,30 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
   .about-copy{padding:18px 2px!important}
 }
 </style>
+<style id="monthly-selection-heading-adjustment">
+#selecao-do-mes.monthly-selection-section{
+  padding:clamp(52px,8vw,104px) 0!important;
+  border-top:0!important;
+  border-bottom:0!important;
+}
+#selecao-do-mes .shell{
+  width:min(92%,1500px)!important;
+  margin-inline:auto!important;
+}
+#monthlySelectionTitle{
+  margin:0!important;
+  font-size:clamp(3.4rem,7.5vw,6.4rem)!important;
+  line-height:.92!important;
+  letter-spacing:-.045em!important;
+  text-transform:none!important;
+  border:0!important;
+}
+@media(max-width:560px){
+  #selecao-do-mes.monthly-selection-section{padding:48px 0!important}
+  #selecao-do-mes .shell{width:calc(100% - 32px)!important}
+  #monthlySelectionTitle{font-size:clamp(2.8rem,13vw,4.2rem)!important;line-height:.9!important}
+}
+</style>
 </head>
 <body class="theme-light">
 <section id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageQuestion">
