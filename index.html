@@ -2101,6 +2101,48 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 }
 #monthlySelectionTitle{text-align:left!important;margin-inline:0!important}
 </style>
+<style id="hero-monthly-selection-final">
+/* CTA Seleção do mês alinhado com a grade dos três destaques */
+.hero .feature-list{
+  width:min(700px,100%)!important;
+  max-width:700px!important;
+  align-self:flex-start!important;
+  align-items:stretch!important;
+}
+.hero .hero-selection-divider{
+  display:block!important;
+  width:min(700px,100%)!important;
+  max-width:700px!important;
+  height:1px!important;
+  margin:22px 0 16px!important;
+  align-self:flex-start!important;
+}
+.hero .hero-premium-cta{
+  display:inline-flex!important;
+  align-items:center!important;
+  align-self:flex-start!important;
+  width:max-content!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:8px 0!important;
+  border:0!important;
+  font-size:clamp(1.15rem,1.8vw,1.55rem)!important;
+  line-height:1.1!important;
+  letter-spacing:.12em!important;
+  font-weight:700!important;
+}
+.hero .hero-premium-cta span{font-size:1.35em!important}
+@media(max-width:560px){
+  .hero .hero-selection-divider{width:100%!important;margin:18px 0 12px!important}
+  .hero .hero-premium-cta{font-size:clamp(1.1rem,5vw,1.35rem)!important}
+}
+/* Título da seção também permanece destacado e alinhado à caixa do site */
+#monthlySelectionTitle{
+  font-size:clamp(3.6rem,8vw,6.6rem)!important;
+  line-height:.9!important;
+  text-align:left!important;
+}
+</style>
 </head>
 <body class="theme-light">
 <section id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageQuestion">
