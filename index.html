@@ -1978,6 +1978,51 @@ document.addEventListener('DOMContentLoaded',function(){
 body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf5dd!important;border-color:rgba(84,116,31,.42)!important}
 .prelaunch-cart-message[hidden]{display:none}
 </style>
+<style id="about-section-alignment">
+/* Seção Conheça o Diego: enquadramento da foto centralizado com o bloco de texto */
+.about{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:clamp(28px,5vw,72px)!important;
+  padding-left:clamp(24px,4vw,64px)!important;
+  padding-right:clamp(24px,4vw,64px)!important;
+  box-sizing:border-box!important;
+}
+.about-photo-pair{
+  align-self:center!important;
+  width:100%!important;
+  height:clamp(420px,42vw,620px)!important;
+  min-height:420px!important;
+  max-height:620px!important;
+}
+.about-copy{
+  align-self:center!important;
+  justify-content:center!important;
+  min-width:0!important;
+  width:100%!important;
+  padding:clamp(28px,4vw,64px)!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:900px){
+  .about{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:26px!important;
+    min-height:0!important;
+    padding:26px 22px!important;
+  }
+  .about-photo-pair{
+    height:clamp(320px,58vw,430px)!important;
+    min-height:clamp(320px,58vw,430px)!important;
+    max-height:none!important;
+  }
+  .about-copy{padding:24px 10px!important}
+}
+@media(max-width:560px){
+  .about{gap:18px!important;padding:20px 16px!important}
+  .about-photo-pair{height:340px!important;min-height:340px!important}
+  .about-copy{padding:18px 2px!important}
+}
+</style>
 </head>
 <body class="theme-light">
 <section id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageQuestion">
@@ -2003,12 +2048,12 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 <a href="/catalogo#kitsCatalogSection">Kit’s</a>
 <a href="#festas-eventos">Festas e Eventos</a>
 <a href="#eventos">Agenda Cervejeira</a>
-<a href="#sobre">Seleção do Diegão</a>
+<a href="#sobre">Conheça o Diego</a>
 <a href="#dicas">Dicas do Diegão</a>
 </nav>
 <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileNav"><span></span><span></span><span></span></button>
 <div class="mobile-nav" id="mobileNav" aria-hidden="true" hidden>
-  <a href="#inicio">Início</a><a href="#como-funciona">Como funciona</a><a href="/catalogo">Catálogo</a><a href="#selecao-do-mes">Seleção do mês</a><a href="/catalogo#kitsCatalogSection">Kit’s</a><a href="#festas-eventos">Festas e Eventos</a><a href="#eventos">Agenda Cervejeira</a><a href="#sobre">Seleção do Diegão</a><a href="#dicas">Dicas do Diegão</a>
+  <a href="#inicio">Início</a><a href="#como-funciona">Como funciona</a><a href="/catalogo">Catálogo</a><a href="#selecao-do-mes">Seleção do mês</a><a href="/catalogo#kitsCatalogSection">Kit’s</a><a href="#festas-eventos">Festas e Eventos</a><a href="#eventos">Agenda Cervejeira</a><a href="#sobre">Conheça o Diego</a><a href="#dicas">Dicas do Diegão</a>
   <div class="mobile-nav-tools">
     <a class="mobile-nav-instagram" href="https://www.instagram.com/cervejandocomdiego/" rel="noopener noreferrer" target="_blank" aria-label="Instagram do Cervejando com Diego">Instagram</a>
     
@@ -2167,9 +2212,9 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
   </button>
 </div>
 <div class="about-copy">
-<span class="eyebrow">Seleção do Diegão</span>
+<span class="eyebrow">Conheça o Diego</span>
 <h2 class="about-title-stacked">Cervejando<br/><span>com Diego</span></h2>
-<p class="about-lead">Seleção do Diegão: curiosidade que se transforma em repertório.</p>
+<p class="about-lead">Curiosidade que se transforma em repertório.</p>
 <p>Que eu sou apaixonado por cervejas já não é nenhum segredo, né? Por isso, selecionei rótulos que traduzem estilos sem complicação e aproximam você de cervejas que realmente valem a experiência.</p>
 <p>Juntos, vamos explorar sabores, aromas e histórias em cada gole.</p>
 <p class="tagline">Um brinde à cultura cervejeira. <strong class="curadoria-manifesto">Beba menos, beba melhor.</strong></p>
