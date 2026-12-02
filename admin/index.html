@@ -597,9 +597,19 @@
     </label>
     <fieldset class="curation-fieldset">
      <legend>
-      Seleção do Diegão
+      Categorias do catálogo
      </legend>
-     <p class="muted" style="margin-top:0">Escolha em quais seleções esta cerveja aparece. Você pode marcar mais de uma.</p>
+     <p class="muted" style="margin-top:0">Marque uma ou mais categorias para separar esta cerveja no catálogo. “Todas” inclui todos os produtos automaticamente.</p>
+     <div class="checks">
+      <label><input name="tag" type="checkbox" value="catalogo:leve"/> Leves</label>
+      <label><input name="tag" type="checkbox" value="catalogo:lupulada"/> Lupuladas</label>
+      <label><input name="tag" type="checkbox" value="catalogo:importada"/> Importadas</label>
+      <label><input name="tag" type="checkbox" value="catalogo:alcoolica"/> Alcoólicas</label>
+      <label><input name="tag" type="checkbox" value="catalogo:novidades"/> Novidades</label>
+     </div>
+    </fieldset>
+    <fieldset class="legacy-curation-fieldset" hidden>
+     <legend>Curadoria anterior</legend>
      <div class="checks">
       <label><input name="tag" type="checkbox" value="curadoria:pra-comecar"/> Pra começar</label>
       <label><input name="tag" type="checkbox" value="curadoria:amargor"/> Pra quem gosta de amargor</label>
