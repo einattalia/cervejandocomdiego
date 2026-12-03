@@ -40,7 +40,7 @@ module.exports=async function handler(req,res){
   const beerIds=[...new Set([...beerMap.values()].map(x=>x.id).concat(components.filter(c=>c.beer_id).map(c=>c.beer_id)))];
   const inventoryIds=[...new Set(components.filter(c=>c.inventory_item_id).map(c=>c.inventory_item_id))];
   const [componentBeerResult,inventoryResult]=await Promise.all([
-   beerIds.length?supabase.from('beers').select('id,title,name,stock_status,stock_quantity,active').in('id',beerIds):Promise.resolve({data:[],error:null}),
+   beerIds.length?supabase.from('beers').select('id,title,name,volume,stock_status,stock_quantity,active').in('id',beerIds):Promise.resolve({data:[],error:null}),
    inventoryIds.length?supabase.from('inventory_items').select('id,name,stock_quantity,active').in('id',inventoryIds):Promise.resolve({data:[],error:null})
   ]);
   if(componentBeerResult.error)throw componentBeerResult.error;if(inventoryResult.error)throw inventoryResult.error;
@@ -70,7 +70,7 @@ module.exports=async function handler(req,res){
   let address=delivery.address;
   let shippingLabel='Taxa de entrega';
   if(needsQuote){
-   const quote=await shipping.quote(address,lines,subtotal,beerMap);
+   const quote=await shipping.quote(address,lines,subtotal,beerMap,componentBeers);
    if(quoteOnly)return json(res,200,quote);
    const selected=quote.options.find(option=>option.id===delivery.serviceId);
    if(!selected||selected.cents!==delivery.quotedCents)return json(res,409,{error:'A cotação mudou ou expirou. Calcule a entrega novamente.'});
