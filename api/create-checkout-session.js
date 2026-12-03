@@ -29,7 +29,7 @@ module.exports=async function handler(req,res){
   if(rateLimitError)throw rateLimitError;
   if(checkoutAllowed!==true){res.setHeader('Retry-After','300');return json(res,429,{error:'Muitas tentativas de compra. Aguarde alguns minutos e tente novamente.'});}
   const [beerResult,kitResult]=await Promise.all([
-   beerSlugs.length?supabase.from('beers').select('id,slug,title,name,order_name,brewery,price,stock_status,stock_quantity,active').in('slug',beerSlugs):Promise.resolve({data:[],error:null}),
+   beerSlugs.length?supabase.from('beers').select('id,slug,title,name,order_name,brewery,volume,price,stock_status,stock_quantity,active').in('slug',beerSlugs):Promise.resolve({data:[],error:null}),
    kitSlugs.length?supabase.from('kits').select('id,slug,name,description,price,image_url,active').in('slug',kitSlugs):Promise.resolve({data:[],error:null})
   ]);
   if(beerResult.error)throw beerResult.error;if(kitResult.error)throw kitResult.error;
@@ -70,7 +70,7 @@ module.exports=async function handler(req,res){
   let address=delivery.address;
   let shippingLabel='Taxa de entrega';
   if(needsQuote){
-   const quote=await shipping.quote(address,lines,subtotal);
+   const quote=await shipping.quote(address,lines,subtotal,beerMap);
    if(quoteOnly)return json(res,200,quote);
    const selected=quote.options.find(option=>option.id===delivery.serviceId);
    if(!selected||selected.cents!==delivery.quotedCents)return json(res,409,{error:'A cotação mudou ou expirou. Calcule a entrega novamente.'});
