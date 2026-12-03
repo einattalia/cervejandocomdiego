@@ -2505,14 +2505,14 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 <fieldset class="delivery-check" id="deliveryChoice">
   <legend>Como você quer receber?</legend>
   <label><input type="radio" name="cartDeliveryType" value="pickup" checked/> Retirada</label>
-  <label><input type="radio" name="cartDeliveryType" value="delivery"/> Entrega <strong>(+ R$ 10,00)</strong></label>
+  <label><input type="radio" name="cartDeliveryType" value="delivery"/> Entrega <strong id="cartDeliveryHint">(+ R$ 10,00)</strong></label>
 </fieldset>
 <div class="cart-summary-lines">
   <div><span>Subtotal dos produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div>
   <div><span>Entrega</span><strong id="cartDeliveryFee">R$ 0,00</strong></div>
   <div class="cart-total"><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div>
 </div>
-<p class="cart-note">A entrega acrescenta R$ 10,00 ao pedido. Na retirada, não há taxa.</p>
+<p class="cart-note" id="cartDeliveryNote">A entrega acrescenta R$ 10,00 ao pedido. Na retirada, não há taxa.</p>
 <div class="cart-actions">
 <button class="continue-btn" id="continueShopping" type="button">Continuar comprando</button>
 <button class="checkout-btn" id="checkoutSite" type="button">Finalizar compra</button>
@@ -3176,12 +3176,12 @@ function renderCart(){
     return sum+(Number.isFinite(price)?price*qty:0);
   },0);
   if(cartSubtotal) cartSubtotal.textContent=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(subtotal);
-  const deliveryFee=cartDeliveryType()==='delivery'?10:0;
+  const deliveryFee=cartDeliveryType()==='delivery'?(window.cervejandoShippingEnabled?null:10):0;
   const formatMoney=value=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value);
   const cartDeliveryFee=document.getElementById('cartDeliveryFee');
   const cartTotalValue=document.getElementById('cartTotal');
-  if(cartDeliveryFee) cartDeliveryFee.textContent=formatMoney(deliveryFee);
-  if(cartTotalValue) cartTotalValue.textContent=formatMoney(subtotal+deliveryFee);
+  if(cartDeliveryFee) cartDeliveryFee.textContent=deliveryFee===null?'A calcular':formatMoney(deliveryFee);
+  if(cartTotalValue) cartTotalValue.textContent=deliveryFee===null?'A calcular':formatMoney(subtotal+deliveryFee);
 
   entries.forEach(([name,qty])=>{
     const row=document.createElement('div');
@@ -3324,13 +3324,21 @@ checkoutWhats?.addEventListener('click',event=>{
   const orderSubtotal=entries.reduce((sum,[name,qty])=>sum+(Number(findOrderItem(name)?.price)||0)*qty,0);
   msg+=`\nSubtotal: ${formatBeerPrice(orderSubtotal)}\n`;
   msg+='\n'+(cartDeliveryType()==='delivery'
-    ?'Quero receber por entrega (taxa de R$ 10,00).'
+    ?(window.cervejandoShippingEnabled?'Quero consultar a entrega para o meu CEP.':'Quero receber por entrega (taxa de R$ 10,00).')
     :'Vou retirar o pedido.');
   msg+='\n\nPode me confirmar disponibilidade e valores?';
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
 });
 
-renderCart();
+function refreshCartShipping(){
+  if(window.cervejandoShippingEnabled){
+    document.getElementById('cartDeliveryHint').textContent='(calcule pelo CEP)';
+    document.getElementById('cartDeliveryNote').textContent='São Carlos tem entrega por R$ 10,00. Para outros CEPs, consulte a disponibilidade no checkout.';
+  }
+  renderCart();
+}
+window.addEventListener('cervejando:shipping-config',refreshCartShipping);
+refreshCartShipping();
 
 
 document.querySelectorAll('[data-quick-selection]').forEach(btn=>btn.addEventListener('click',()=>applyCatalogFilter(btn.dataset.quickSelection,{scroll:true})));
@@ -3523,7 +3531,7 @@ bootCervejandoSite();
   dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
 })();
 </script>
-<script src="data/checkout.js?v=24.2"></script><script src="data/analytics.js?v=1.0.0"></script>
+<script src="data/checkout.js?v=24.3"></script><script src="data/analytics.js?v=1.0.0"></script>
 <style>@keyframes fall{to{transform:translateY(900px) rotate(360deg)}}
 /* ===== CATÁLOGO EXPANDIDO v17.1 ===== */
 .feature-icon svg,.circle-btn svg{width:20px;height:20px;display:block}
