@@ -835,6 +835,7 @@
     <input id="kitId" type="hidden"/>
     <div class="form-grid two">
      <label>Nome do kit<input id="kitName" required maxlength="120" placeholder="Ex.: Kit Degustação do Diegão"/></label>
+     <label id="kitSingleStockField">Quantidade disponível<input id="kitStockQuantity" type="number" min="0" max="2147483647" step="1" placeholder="Ex.: 10"/></label>
      <label id="kitSinglePriceField">Preço final (R$)<input id="kitPrice" type="number" min="0.01" step="0.01" required/></label>
      <label class="full">Descrição<textarea id="kitDescription" maxlength="500" rows="3" placeholder="Conte o que torna este kit especial"></textarea></label>
      <label class="full">Foto do kit<input id="kitImage" type="file" accept="image/jpeg,image/png,image/webp"/><img id="kitImagePreview" class="kit-image-preview" alt="Prévia da foto do kit" hidden/></label>
@@ -850,7 +851,7 @@
   </dialog>
     <script defer="" src="/admin/consignment.js?v=2">
   </script>
-     <script defer="" src="/admin/admin.js?v=25.7-kit-simples">
+     <script defer="" src="/admin/admin.js?v=25.8-kit-stock">
   </script>
  </body>
 </html>

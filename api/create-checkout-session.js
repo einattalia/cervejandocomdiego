@@ -24,7 +24,7 @@ module.exports=async function handler(req,res){
   if(checkoutAllowed!==true){res.setHeader('Retry-After','300');return json(res,429,{error:'Muitas tentativas de compra. Aguarde alguns minutos e tente novamente.'});}
   const [beerResult,kitResult]=await Promise.all([
    beerSlugs.length?supabase.from('beers').select('id,slug,title,name,order_name,brewery,price,stock_status,stock_quantity,active').in('slug',beerSlugs):Promise.resolve({data:[],error:null}),
-   kitSlugs.length?supabase.from('kits').select('id,slug,name,description,price,image_url,active').in('slug',kitSlugs):Promise.resolve({data:[],error:null})
+   kitSlugs.length?supabase.from('kits').select('id,slug,name,description,price,image_url,active,stock_quantity').in('slug',kitSlugs):Promise.resolve({data:[],error:null})
   ]);
   if(beerResult.error)throw beerResult.error;if(kitResult.error)throw kitResult.error;
   if((beerResult.data||[]).length!==beerSlugs.length||(kitResult.data||[]).length!==kitSlugs.length)return json(res,409,{error:'Um dos produtos não está mais disponível.'});
@@ -39,6 +39,7 @@ module.exports=async function handler(req,res){
   ]);
   if(componentBeerResult.error)throw componentBeerResult.error;if(inventoryResult.error)throw inventoryResult.error;
   const componentBeers=new Map((componentBeerResult.data||[]).map(x=>[x.id,x]));const inventory=new Map((inventoryResult.data||[]).map(x=>[x.id,x]));
+  const kitDemand=new Map();
   const componentByKit=new Map();for(const c of components){if(!componentByKit.has(c.kit_id))componentByKit.set(c.kit_id,[]);componentByKit.get(c.kit_id).push(c)}
   const stockDemand=new Map();const lines=[];let subtotal=0;
   for(const item of normalized){
@@ -51,7 +52,10 @@ module.exports=async function handler(req,res){
     const name=beer.order_name||beer.title||beer.name;subtotal+=price*item.quantity;lines.push({beer_id:beer.id,kit_id:null,item_type:'beer',components_snapshot:[],beer_slug:beer.slug,beer_name_snapshot:name,unit_price:price,quantity:item.quantity,line_total:Number((price*item.quantity).toFixed(2))});
    }else{
     const kit=kitMap.get(item.slug);if(!kit||kit.active===false)return json(res,409,{error:`${kit?.name||item.slug} não está disponível.`});
-    const recipe=componentByKit.get(kit.id)||[];if(!recipe.length)return json(res,409,{error:`${kit.name} está sem componentes configurados.`});
+    const recipe=componentByKit.get(kit.id)||[];
+    const requested=(kitDemand.get(kit.id)||0)+item.quantity;
+    kitDemand.set(kit.id,requested);
+    if((kit.stock_quantity!=null && requested>kit.stock_quantity)||(!recipe.length && kit.stock_quantity==null))return json(res,409,{error:`Estoque insuficiente de ${kit.name}.`});
     const price=Number(kit.price);if(!Number.isFinite(price)||price<=0)return json(res,409,{error:`${kit.name} está sem preço para venda online.`});
     const snapshot=[];
     for(const c of recipe){const amount=Number(c.quantity);if(!Number.isInteger(amount)||amount<1)return json(res,409,{error:`A composição de ${kit.name} precisa ser revisada.`});const beerId=c.component_type==='beer'?c.beer_id:null,inventoryId=c.component_type==='inventory'?c.inventory_item_id:null;const source=beerId?componentBeers.get(beerId):inventory.get(inventoryId);if(!source||source.active===false||(beerId&&source.stock_status==='sold_out'))return json(res,409,{error:`Um componente de ${kit.name} não está disponível.`});const available=source.stock_quantity;if(available!==null&&available!==undefined)stockDemand.set(`${beerId?'beer':'inventory'}:${source.id}`,(stockDemand.get(`${beerId?'beer':'inventory'}:${source.id}`)||0)+amount*item.quantity);snapshot.push({beer_id:beerId,inventory_item_id:inventoryId,quantity:amount,name:c.component_name_snapshot||source.title||source.name});}
