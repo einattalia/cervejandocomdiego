@@ -83,6 +83,7 @@
       <button class="nav" data-view="kits">
        Kits
       </button>
+      <button class="nav" data-view="shipping">Logística e Frete</button>
       <button class="nav" data-view="orders">
        Pedidos
       </button>
@@ -236,6 +237,24 @@
        <div class="beer-list" id="beerList">
        </div>
       </section>
+     </div>
+     <div class="view" hidden id="shippingView">
+      <form class="panel editor" id="shippingForm">
+       <h2>Dados de envio</h2>
+       <label>Produto ou opção de kit<select required id="shippingProduct"></select></label>
+       <fieldset id="shippingFields" disabled>
+        <legend>Uma unidade pronta para envio</legend>
+        <div class="form-grid two">
+         <label>Embalagem<input name="shipping_package" required maxlength="120" placeholder="Ex.: caixa de papelão com divisórias"></label>
+         <label>Peso total (kg)<input name="shipping_weight" required type="number" step="0.001" min="0.001"></label>
+         <label>Comprimento externo (cm)<input name="shipping_length" required type="number" step="0.01" min="0.01"></label>
+         <label>Largura externa (cm)<input name="shipping_width" required type="number" step="0.01" min="0.01"></label>
+         <label>Altura externa (cm)<input name="shipping_height" required type="number" step="0.01" min="0.01"></label>
+        </div>
+        <button class="primary" type="submit">Salvar dados de envio</button>
+       </fieldset>
+       <p id="shippingMsg" class="message" aria-live="polite"></p>
+      </form>
      </div>
      <div class="view" hidden="" id="kitsView">
       <section class="panel">
@@ -835,13 +854,14 @@
     <input id="kitId" type="hidden"/>
     <div class="form-grid two">
      <label>Nome do kit<input id="kitName" required maxlength="120" placeholder="Ex.: Kit Degustação do Diegão"/></label>
+     <label id="kitSingleStockField">Quantidade disponível<input id="kitStockQuantity" type="number" min="0" max="2147483647" step="1" placeholder="Ex.: 10"/></label>
      <label id="kitSinglePriceField">Preço final (R$)<input id="kitPrice" type="number" min="0.01" step="0.01" required/></label>
      <label class="full">Descrição<textarea id="kitDescription" maxlength="500" rows="3" placeholder="Conte o que torna este kit especial"></textarea></label>
      <label class="full">Foto do kit<input id="kitImage" type="file" accept="image/jpeg,image/png,image/webp"/><img id="kitImagePreview" class="kit-image-preview" alt="Prévia da foto do kit" hidden/></label>
      <label id="kitSingleSortField">Posição no catálogo<input id="kitSort" type="number" min="0" step="1" value="0"/></label>
      <label class="check" id="kitSingleActiveField"><input id="kitActive" type="checkbox" checked/> Publicar no catálogo</label>
     </div>
-    <section class="party-admin-block" id="kitSingleComponents"><div class="panel-head"><div><h3>Componentes</h3><p class="muted">Comece com uma lata e um copo. Custos calculam a margem automaticamente.</p></div><button class="secondary" id="addKitComponent" type="button">+ Componente</button></div><div id="kitComponentsEditor" class="kit-components-editor"></div></section>
+    <section class="party-admin-block" id="kitSingleComponents"><div class="panel-head"><div><h3>Componentes</h3><p class="muted">Se o kit já vem pronto, deixe os componentes em branco.</p></div><button class="secondary" id="addKitComponent" type="button">+ Componente</button></div><div id="kitComponentsEditor" class="kit-components-editor"></div></section>
     <div class="kit-financials" id="kitFinancials" aria-live="polite"></div>
     <section class="party-admin-block kit-variants-panel" id="kitVariantsPanel" hidden><div class="panel-head"><div><h3>Opções do kit</h3><p class="muted">Cada opção pode variar pelo tamanho do copo ou pela quantidade de latas. A cerveja será ajustada para 1, 6 ou 12 latas. O copo já está incluso e não precisa ser selecionado como componente.</p><label class="kit-component-field kit-variant-type-field"><span>O cliente escolhe:</span><select id="kitVariantType"><option value="cup_size">Tamanho do copo</option><option value="beer_quantity">Quantidade de latas (1 copo incluso)</option></select></label></div><button class="secondary" id="addKitVariant" type="button">+ Opção do kit</button></div><div id="kitVariantsEditor" class="kit-variants-editor"></div></section>
     <button class="primary" type="submit">Salvar kit</button><button class="secondary" id="deactivateKitBtn" type="button" hidden>Desativar kit</button>
@@ -850,7 +870,7 @@
   </dialog>
     <script defer="" src="/admin/consignment.js?v=2">
   </script>
-     <script defer="" src="/admin/admin.js?v=25.6-kit-components">
+     <script defer="" src="/admin/admin.js?v=26.0-logistica">
   </script>
  </body>
 </html>

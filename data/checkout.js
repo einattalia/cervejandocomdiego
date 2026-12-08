@@ -3,7 +3,7 @@
   const $=s=>document.querySelector(s);
   const dialog=$('#checkoutDialog'),form=$('#checkoutForm'),close=$('#checkoutClose'),msg=$('#checkoutMessage'),pay=$('#checkoutPay'),age=$('#ageConfirmed');
   const fmt=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);
-  let shippingEnabled=false, shippingConfigReady=false, shippingQuote=null, quoteRequest=0, paying=false;
+  let shippingEnabled=false, pilotOnly=false, shippingConfigReady=false, shippingQuote=null, quoteRequest=0, paying=false;
   const cep=$('#customerCep'), city=$('#customerCity');
   const shippingFields=document.createElement('div');
   shippingFields.hidden=true;
@@ -60,7 +60,7 @@
       }));
       optionsLabel.hidden=!data.options.length;
       quoteStatus.textContent=!data.options.length?'Nenhum serviço disponível para este CEP.':
-        data.sandbox?'Cotação de teste. Pagamento com este frete indisponível.':'';
+        data.sandbox?[(data.notice||'Cotação de teste. Pagamentos indisponíveis.'),data.package?('Caixa piloto: '+data.package.quantity+' lata(s), '+data.package.weight.toLocaleString('pt-BR')+' kg.'):''].filter(Boolean).join(' '):'';
     }catch(err){
       if(request===quoteRequest)quoteStatus.textContent=err.message||'Não foi possível calcular a entrega.';
     }finally{
@@ -71,7 +71,9 @@
   optionsSelect.addEventListener('change',()=>{syncSummary();syncPayState();});
   if(form)fetch('/api/create-checkout-session',{cache:'no-store'}).then(async response=>{
     if(!response.ok)throw new Error('Configuração indisponível');
-    shippingEnabled=(await response.json()).shippingEnabled===true;
+    const config=await response.json();
+    shippingEnabled=config.shippingEnabled===true;
+    pilotOnly=config.pilotOnly===true;
     shippingConfigReady=true;
     window.cervejandoShippingEnabled=shippingEnabled;
     window.dispatchEvent(new Event('cervejando:shipping-config'));
@@ -79,7 +81,7 @@
   }).catch(()=>{if(deliverySelected())msg.textContent='Recarregue a página para consultar a entrega.';});
 
   function syncSummary(){const api=window.CervejandoCart;const items=api?.getItems?.()||[];const subtotal=api?.subtotal?.()||0;const type=form?.querySelector('input[name="deliveryType"]:checked')?.value;const fee=type!=='delivery'?0:!shippingConfigReady?null:shippingEnabled?(selectedQuote()?.cents??null):1000;$('#checkoutItemsCount').textContent=String(items.reduce((n,i)=>n+i.quantity,0));$('#checkoutSubtotal').textContent=fmt(subtotal);$('#checkoutDeliveryFee').textContent=fee===null?'A calcular':fmt(fee/100);$('#checkoutTotal').textContent=fee===null?'A calcular':fmt(subtotal+fee/100);}
-  function syncPayState(){if(pay)pay.disabled=paying||!age?.checked||(deliverySelected()&&(!shippingConfigReady||(shippingEnabled&&(!selectedQuote()||shippingQuote.sandbox))));}
+  function syncPayState(){if(pay)pay.disabled=pilotOnly||paying||!age?.checked||(deliverySelected()&&(!shippingConfigReady||(shippingEnabled&&(!selectedQuote()||shippingQuote.sandbox))));}
   function setDelivery(type){const delivery=type==='delivery';$('#addressFields').hidden=!delivery;shippingFields.hidden=!delivery||!shippingEnabled;if(city)city.readOnly=delivery&&shippingEnabled;['#customerCep','#customerCity','#customerAddress','#customerNumber','#customerDistrict'].forEach(id=>{const el=$(id);if(el)el.required=delivery;});}
   window.addEventListener('cervejando:open-checkout',()=>{const wantsDelivery=$('input[name="cartDeliveryType"]:checked')?.value==='delivery';const radio=form?.querySelector(`input[name="deliveryType"][value="${wantsDelivery?'delivery':'pickup'}"]`);if(radio)radio.checked=true;setDelivery(wantsDelivery?'delivery':'pickup');clearQuote();if(age)age.checked=false;syncPayState();msg.textContent='';msg.className='checkout-message';if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');});
   close?.addEventListener('click',()=>dialog.close());dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
@@ -91,7 +93,7 @@
     if(!age?.checked){msg.textContent='Confirme que você tem 18 anos ou mais para continuar.';msg.className='checkout-message error';syncPayState();return;}
     const fd=new FormData(form),deliveryType=fd.get('deliveryType');
     const quote=deliveryType==='delivery'&&shippingEnabled?selectedQuote():null;
-    if(paying||(deliveryType==='delivery'&&(!shippingConfigReady||(shippingEnabled&&(!quote||shippingQuote.sandbox)))))return;
+    if(pilotOnly||paying||(deliveryType==='delivery'&&(!shippingConfigReady||(shippingEnabled&&(!quote||shippingQuote.sandbox)))))return;
     paying=true;
     syncPayState();
     const analytics=await Promise.resolve().then(()=>window.cervejandoAnalytics?.identity?.()).catch(()=>null)||{};
