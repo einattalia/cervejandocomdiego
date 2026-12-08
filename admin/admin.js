@@ -20,6 +20,60 @@ const shippingFields = $('#shippingFields');
 const shippingMessage = $('#shippingMsg');
 let shippingRows = [];
 let shippingRequest = 0;
+let shippingSaving = false;
+const shippingSavedList = $('#shippingSavedList');
+const shippingSavedSummary = $('#shippingSavedSummary');
+const shippingSearch = $('#shippingSearch');
+
+function hasShippingData(row) {
+  return !!String(row.shipping_package || '').trim() && ['shipping_weight','shipping_length','shipping_width','shipping_height'].every(key => Number.isFinite(Number(row[key])) && Number(row[key]) > 0);
+}
+function renderShippingSaved() {
+  const saved = shippingRows.filter(hasShippingData);
+  const query = shippingSearch.value.trim().toLocaleLowerCase('pt-BR');
+  const filtered = saved.filter(row => (row.label + ' ' + row.shipping_package).toLocaleLowerCase('pt-BR').includes(query));
+  shippingSavedList.replaceChildren();
+  shippingSavedSummary.textContent = `${saved.length} de ${shippingRows.length} produtos com dados de envio cadastrados.`;
+  if (!filtered.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = saved.length ? 'Nenhum cadastro encontrado para esta busca.' : 'Nenhum dado de envio cadastrado. Os produtos aparecerão aqui após salvar.';
+    shippingSavedList.append(empty);
+    return;
+  }
+  const number = value => Number(value).toLocaleString('pt-BR', {maximumFractionDigits: 3});
+  for (const row of filtered) {
+    const card = document.createElement('article');
+    card.className = 'shipping-saved-card';
+    const details = document.createElement('div');
+    const title = document.createElement('h4');
+    title.textContent = row.label;
+    const packageName = document.createElement('p');
+    packageName.textContent = 'Embalagem: ' + row.shipping_package;
+    const measurements = document.createElement('p');
+    measurements.className = 'shipping-saved-measurements';
+    measurements.textContent = `${number(row.shipping_weight)} kg · ${number(row.shipping_length)} × ${number(row.shipping_width)} × ${number(row.shipping_height)} cm (C × L × A)`;
+    details.append(title, packageName, measurements);
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'secondary';
+    edit.textContent = 'Editar';
+    edit.setAttribute('aria-label', 'Editar dados de envio de ' + row.label);
+    edit.disabled = shippingSaving;
+    edit.addEventListener('click', () => {
+      if (shippingSaving || shippingProduct.disabled) return;
+      const index = shippingRows.indexOf(row);
+      if (index < 0) return;
+      shippingProduct.value = String(index);
+      shippingProduct.dispatchEvent(new Event('change'));
+      shippingForm.scrollIntoView({behavior: 'smooth', block: 'start'});
+      shippingProduct.focus({preventScroll: true});
+    });
+    card.append(details, edit);
+    shippingSavedList.append(card);
+  }
+}
+shippingSearch.addEventListener('input', renderShippingSaved);
 
 async function openShipping() {
   const request = ++shippingRequest;
@@ -27,6 +81,11 @@ async function openShipping() {
   shippingProduct.disabled = true;
   shippingProduct.replaceChildren(new Option('Selecione um produto', ''));
   shippingForm.reset();
+  shippingRows = [];
+  shippingSearch.value = '';
+  shippingSearch.disabled = true;
+  shippingSavedList.replaceChildren();
+  shippingSavedSummary.textContent = 'Carregando cadastros…';
   msg(shippingMessage, 'Carregando produtos…');
   try {
     const tables = ['beers', 'kits'];
@@ -39,10 +98,15 @@ async function openShipping() {
       ...row, table: tables[i], label: (i ? 'Kit · ' : 'Cerveja · ') + (row.title || row.name)
     }))).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
     shippingRows.forEach((row, i) => shippingProduct.add(new Option(row.label, String(i))));
-    shippingProduct.disabled = false;
+    shippingProduct.disabled = shippingSaving;
+    shippingSearch.disabled = false;
+    renderShippingSaved();
     msg(shippingMessage, shippingRows.length ? '' : 'Nenhum produto cadastrado.');
   } catch (err) {
-    if (request === shippingRequest) msg(shippingMessage, err.message, 'error');
+    if (request === shippingRequest) {
+      shippingSavedSummary.textContent = 'Não foi possível carregar os cadastros. Reabra a seção para tentar novamente.';
+      msg(shippingMessage, err.message, 'error');
+    }
   }
 }
 
@@ -56,14 +120,16 @@ shippingProduct.addEventListener('change', () => {
 shippingForm.addEventListener('submit', async event => {
   event.preventDefault();
   const row = shippingRows[shippingProduct.value];
-  if (!row || shippingFields.disabled) return;
+  if (!row || shippingFields.disabled || shippingSaving) return;
   const body = {};
   for (const input of shippingFields.querySelectorAll('input')) {
     body[input.name] = input.type === 'number' ? input.valueAsNumber : input.value.trim();
   }
   if (!body.shipping_package) return msg(shippingMessage, 'Informe a embalagem.', 'error');
   const request = shippingRequest;
+  shippingSaving = true;
   shippingProduct.disabled = shippingFields.disabled = true;
+  renderShippingSaved();
   msg(shippingMessage, 'Salvando…');
   try {
     const saved = await req('/rest/v1/' + row.table + '?id=eq.' + encodeURIComponent(row.id) + '&select=id', {
@@ -71,11 +137,20 @@ shippingForm.addEventListener('submit', async event => {
     });
     if (!saved?.length) throw new Error('Produto indisponível. Reabra a seção.');
     Object.assign(row, body);
-    if (request === shippingRequest) msg(shippingMessage, 'Dados de envio salvos.', 'success');
+    if (request === shippingRequest) {
+      shippingSearch.value = '';
+      msg(shippingMessage, 'Dados de envio salvos.', 'success');
+    }
   } catch (err) {
     if (request === shippingRequest) msg(shippingMessage, err.message, 'error');
   } finally {
-    if (request === shippingRequest) shippingProduct.disabled = shippingFields.disabled = false;
+    shippingSaving = false;
+    if (request === shippingRequest) {
+      shippingProduct.disabled = shippingFields.disabled = false;
+      renderShippingSaved();
+    } else if (!$('#shippingView').hidden) {
+      await openShipping();
+    }
   }
 });
 function setView(name){$$('.view').forEach(v=>v.hidden=v.id!==name+'View');$$('.nav[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#pageTitle').textContent={dashboard:'Visão geral',beers:'Cervejas',kits:'Kits',shipping:'Logística e Frete',consignment:'Parceiros & Consignação',orders:'Pedidos',analytics:'Estatísticas e relatórios',events:'Agenda Cervejeira',party:'Monte seu evento',settings:'Configurações'}[name];if(innerWidth<901)$('.sidebar').classList.remove('open');if(name==='consignment'&&session){window.consignmentBeers=beers;window.loadConsignment?.()}if(name==='shipping')openShipping();if(name==='analytics'){loadAnalytics().catch(analyticsError);loadBeerSalesReport().catch(salesReportError)}if(name==='directSales'&&session)loadDirectSales().catch(err=>msg($('#directSalesMsg'),err.message,'error'));if(name==='orders'&&session){refreshStripePayments(false);if(!orderRefreshTimer)orderRefreshTimer=window.setInterval(()=>{if(document.visibilityState!=='visible'||$('#ordersView')?.hidden)return;loadOrders().catch(err=>console.error('Não foi possível atualizar os pedidos:',err));if(Date.now()-lastOrderReconcileAt>=60_000)refreshStripePayments(true)},15_000)}else if(orderRefreshTimer){window.clearInterval(orderRefreshTimer);orderRefreshTimer=null}}
