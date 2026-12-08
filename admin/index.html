@@ -83,6 +83,7 @@
       <button class="nav" data-view="kits">
        Kits
       </button>
+      <button class="nav" data-view="shipping">Logística e Frete</button>
       <button class="nav" data-view="orders">
        Pedidos
       </button>
@@ -236,6 +237,24 @@
        <div class="beer-list" id="beerList">
        </div>
       </section>
+     </div>
+     <div class="view" hidden id="shippingView">
+      <form class="panel editor" id="shippingForm">
+       <h2>Dados de envio</h2>
+       <label>Produto ou opção de kit<select required id="shippingProduct"></select></label>
+       <fieldset id="shippingFields" disabled>
+        <legend>Uma unidade pronta para envio</legend>
+        <div class="form-grid two">
+         <label>Embalagem<input name="shipping_package" required maxlength="120" placeholder="Ex.: caixa de papelão com divisórias"></label>
+         <label>Peso total (kg)<input name="shipping_weight" required type="number" step="0.001" min="0.001"></label>
+         <label>Comprimento externo (cm)<input name="shipping_length" required type="number" step="0.01" min="0.01"></label>
+         <label>Largura externa (cm)<input name="shipping_width" required type="number" step="0.01" min="0.01"></label>
+         <label>Altura externa (cm)<input name="shipping_height" required type="number" step="0.01" min="0.01"></label>
+        </div>
+        <button class="primary" type="submit">Salvar dados de envio</button>
+       </fieldset>
+       <p id="shippingMsg" class="message" aria-live="polite"></p>
+      </form>
      </div>
      <div class="view" hidden="" id="kitsView">
       <section class="panel">
@@ -851,7 +870,7 @@
   </dialog>
     <script defer="" src="/admin/consignment.js?v=2">
   </script>
-     <script defer="" src="/admin/admin.js?v=25.8-kit-stock">
+     <script defer="" src="/admin/admin.js?v=26.0-logistica">
   </script>
  </body>
 </html>
