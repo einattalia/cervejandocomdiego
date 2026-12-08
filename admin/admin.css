@@ -1176,3 +1176,5 @@ dialog.consignment-dialog>form>.consignment-actions{position:sticky;bottom:-24px
 .shipping-saved-card p{margin:5px 0;color:var(--muted);font-size:13px;line-height:1.5}
 .shipping-saved-card .shipping-saved-measurements{color:var(--gold);font-weight:600}
 @media(max-width:520px){.shipping-saved-card>button{width:100%}}
+
+.shipping-rule-table{overflow-x:auto;max-width:100%}.shipping-rule-table table{width:100%;border-collapse:collapse;min-width:340px}.shipping-rule-table th,.shipping-rule-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px}.shipping-rule-table th{color:var(--muted)}

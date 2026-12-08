@@ -9,7 +9,7 @@
    Admin | Cervejando com Diego
   </title>
   <link href="/assets/favicon.png?v=22" rel="icon"/>
-  <link href="/admin/admin.css?v=46-logistica-lista" rel="stylesheet"/>
+  <link href="/admin/admin.css?v=47-regra-avulsas" rel="stylesheet"/>
  <style>[hidden],#beerDialog #beerForm label[hidden],#beerDialog #beerForm fieldset[hidden]{display:none!important} :root{--gold:#9aca3c;--bg:#0b0b0b;--panel:#151515;--card:#202020;--text:#fff;--muted:#bdbdbd;--line:#333} input[type=checkbox]{accent-color:#9aca3c}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"/>
 </head>
@@ -239,6 +239,25 @@
       </section>
      </div>
      <div class="view" hidden id="shippingView">
+      <form class="panel editor" id="looseRuleForm">
+       <h2>Regra padrão — latas avulsas de 473 ml</h2>
+       <p class="muted">Uma caixa por pedido de até 12 latas. Valores estimados para simulação; o volume e o material do recipiente devem ser confirmados antes do envio real.</p>
+       <fieldset id="looseRuleFields" disabled>
+        <legend>Embalagem e peso</legend>
+        <div class="form-grid two">
+         <label>Peso de uma lata cheia (g)<input name="loose_can_weight_g" type="number" min="1" max="5000" step="1" required></label>
+         <label>Peso da caixa e proteção (g)<input name="loose_box_weight_g" type="number" min="1" max="5000" step="1" required></label>
+         <label>Comprimento externo (cm)<input name="loose_box_length" type="number" min="0.01" max="100" step="0.01" required></label>
+         <label>Largura externa (cm)<input name="loose_box_width" type="number" min="0.01" max="100" step="0.01" required></label>
+         <label>Altura externa (cm)<input name="loose_box_height" type="number" min="0.01" max="100" step="0.01" required></label>
+         <label>Capacidade máxima (latas)<input name="loose_box_capacity" type="number" min="1" max="12" step="1" required></label>
+        </div>
+        <button class="primary" type="submit">Salvar regra das avulsas</button>
+       </fieldset>
+       <p class="message" id="looseRuleMsg" aria-live="polite"></p>
+       <h3>Pesos para cotação — caixa fechada</h3>
+       <div class="shipping-rule-table"><table><thead><tr><th>Quantidade</th><th>Peso total (kg)</th><th>Caixa (C × L × A, cm)</th></tr></thead><tbody id="looseRuleTable"></tbody></table></div>
+      </form>
       <form class="panel editor" id="shippingForm">
        <h2>Dados de envio</h2>
        <label>Produto ou opção de kit<select required id="shippingProduct"></select></label>
@@ -877,7 +896,7 @@
   </dialog>
     <script defer="" src="/admin/consignment.js?v=2">
   </script>
-     <script defer="" src="/admin/admin.js?v=26.1-logistica-lista">
+     <script defer="" src="/admin/admin.js?v=26.2-regra-avulsas">
   </script>
  </body>
 </html>

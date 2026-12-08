@@ -75,7 +75,56 @@ function renderShippingSaved() {
 }
 shippingSearch.addEventListener('input', renderShippingSaved);
 
+const looseRuleForm = $('#looseRuleForm'), looseRuleFields = $('#looseRuleFields'), looseRuleTable = $('#looseRuleTable'), looseRuleMsg = $('#looseRuleMsg');
+const looseRuleKeys = ['loose_can_weight_g','loose_box_weight_g','loose_box_length','loose_box_width','loose_box_height','loose_box_capacity'];
+let looseRuleLoading = false, looseRuleSaving = false;
+function looseRuleDraft(){
+  return Object.fromEntries(looseRuleKeys.map(key => [key, looseRuleForm.elements.namedItem(key).valueAsNumber]));
+}
+function renderLooseRule(){
+  looseRuleTable.replaceChildren();
+  const rule = looseRuleDraft();
+  if (!looseRuleKeys.every(key => Number.isFinite(rule[key]) && rule[key] > 0) || !Number.isInteger(rule.loose_box_capacity) || rule.loose_box_capacity > 12) return;
+  const fmt = value => value.toLocaleString('pt-BR', {maximumFractionDigits: 2});
+  const dimensions = [rule.loose_box_length,rule.loose_box_width,rule.loose_box_height].map(fmt).join(' × ');
+  for(let q=1;q<=rule.loose_box_capacity;q++){
+    const tr=document.createElement('tr');
+    const kg=Math.ceil((q*rule.loose_can_weight_g+rule.loose_box_weight_g)/100)/10;
+    for(const value of [q+' '+(q===1?'lata':'latas'),kg.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}),dimensions]){
+      const td=document.createElement('td');td.textContent=value;tr.append(td);
+    }
+    looseRuleTable.append(tr);
+  }
+}
+async function loadLooseRule(){
+  if (looseRuleLoading || looseRuleSaving) return;
+  looseRuleLoading=true;looseRuleFields.disabled=true;
+  msg(looseRuleMsg,'Carregando regra…');
+  try {
+    const rows=await req('/rest/v1/site_settings?id=eq.1&select='+looseRuleKeys.join(','));
+    if (!rows?.length) throw new Error('Regra logística não encontrada.');
+    for(const key of looseRuleKeys) looseRuleForm.elements.namedItem(key).value=rows[0][key] ?? '';
+    renderLooseRule(); looseRuleFields.disabled=false; msg(looseRuleMsg,'');
+  } catch(error){msg(looseRuleMsg,error.message,'error');}
+  finally{looseRuleLoading=false;}
+}
+looseRuleForm.addEventListener('input',renderLooseRule);
+looseRuleForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(looseRuleLoading || looseRuleSaving || looseRuleFields.disabled || !looseRuleForm.reportValidity()) return;
+  const body=looseRuleDraft();
+  looseRuleSaving=true;looseRuleFields.disabled=true;msg(looseRuleMsg,'Salvando…');
+  try{
+    const rows=await req('/rest/v1/site_settings?id=eq.1&select='+looseRuleKeys.join(','),{method:'PATCH',body,headers:{Prefer:'return=representation'}});
+    if(!rows?.length) throw new Error('Não foi possível salvar a regra.');
+    for(const key of looseRuleKeys) looseRuleForm.elements.namedItem(key).value=rows[0][key];
+    renderLooseRule();msg(looseRuleMsg,'Regra das avulsas salva.','success');
+  }catch(error){msg(looseRuleMsg,error.message,'error');}
+  finally{looseRuleSaving=false;looseRuleFields.disabled=false;}
+});
+
 async function openShipping() {
+  void loadLooseRule();
   const request = ++shippingRequest;
   shippingFields.disabled = true;
   shippingProduct.disabled = true;
