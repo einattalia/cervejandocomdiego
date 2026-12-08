@@ -9,7 +9,7 @@
    Admin | Cervejando com Diego
   </title>
   <link href="/assets/favicon.png?v=22" rel="icon"/>
-  <link href="/admin/admin.css?v=46-logistica-lista" rel="stylesheet"/>
+  <link href="/admin/admin.css?v=47-logistica-unitaria" rel="stylesheet"/>
  <style>[hidden],#beerDialog #beerForm label[hidden],#beerDialog #beerForm fieldset[hidden]{display:none!important} :root{--gold:#9aca3c;--bg:#0b0b0b;--panel:#151515;--card:#202020;--text:#fff;--muted:#bdbdbd;--line:#333} input[type=checkbox]{accent-color:#9aca3c}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"/>
 </head>
@@ -233,6 +233,7 @@
        </div>
        <div class="toolbar">
         <input id="beerSearch" placeholder="Buscar rótulo ou cervejaria…" type="search"/>
+        <label>Logística <select id="beerLogisticsFilter"><option value="">Todas</option><option value="pending">Dados logísticos pendentes</option><option value="complete">Dados logísticos preenchidos</option></select></label>
        </div>
        <div class="beer-list" id="beerList">
        </div>
@@ -240,7 +241,7 @@
      </div>
      <div class="view" hidden id="shippingView">
       <form class="panel editor" id="shippingForm">
-       <h2>Dados de envio</h2>
+       <h2>Dados de envio — embalagem pronta</h2><p class="muted">Dados de kits e produtos já embalados. Para peso e dimensões unitários das cervejas avulsas, abra Cervejas → Editar.</p>
        <label>Produto ou opção de kit<select required id="shippingProduct"></select></label>
        <fieldset id="shippingFields" disabled>
         <legend>Uma unidade pronta para envio</legend>
@@ -261,6 +262,10 @@
        </div>
        <div class="toolbar"><input id="shippingSearch" type="search" aria-label="Buscar cadastro logístico" placeholder="Buscar cerveja, kit ou embalagem…"/></div>
        <div class="shipping-saved-list" id="shippingSavedList"></div>
+      </section>
+      <section class="panel" aria-labelledby="unitShippingSavedTitle">
+       <div class="panel-head"><div><h3 id="unitShippingSavedTitle">Cervejas avulsas — dados unitários</h3><p class="muted" id="unitShippingSavedSummary"></p></div><button class="secondary" data-go="beers" type="button">Cadastrar / editar cervejas</button></div>
+       <div id="unitShippingSavedList" class="shipping-saved-list"></div>
       </section>
      </div>
      <div class="view" hidden="" id="kitsView">
@@ -608,6 +613,20 @@
       Mostrar na geladeira
      </label>
     </div>
+    <fieldset class="beer-unit-logistics">
+     <legend>Dados logísticos — cerveja avulsa</legend>
+     <p class="muted">Informe o peso da unidade cheia e suas dimensões, sem a caixa de transporte ou proteção. Uso interno para o futuro cálculo de frete.</p>
+     <div class="form-grid two">
+      <label>Tipo de embalagem<select id="fUnitPackage"><option value="">Não informado</option><option value="can">Lata de alumínio</option><option value="glass">Garrafa de vidro</option><option value="other">Outro</option></select></label>
+      <label>Peso unitário (g)<input id="fUnitWeight" type="number" min="1" max="30000" step="1" placeholder="Ex.: 490"/></label>
+      <label>Comprimento (cm)<input id="fUnitLength" type="number" min="0.01" max="200" step="0.01" placeholder="Ex.: 6,6"/></label>
+      <label>Largura (cm)<input id="fUnitWidth" type="number" min="0.01" max="200" step="0.01" placeholder="Ex.: 6,6"/></label>
+      <label>Altura (cm)<input id="fUnitHeight" type="number" min="0.01" max="200" step="0.01" placeholder="Ex.: 15,7"/></label>
+     </div>
+     <button class="secondary" type="button" id="suggestUnitWeight">Preencher peso sugerido</button>
+     <p id="unitShippingHint" class="muted" aria-live="polite"></p>
+     <small>Os valores sugeridos são estimativas. Confira o peso e as medidas reais antes de liberar o envio. Garrafas de vidro exigem proteção específica.</small>
+    </fieldset>
     <p id="fridgeHelp" class="muted">Marque até 8 rótulos ativos. A geladeira mostra 4 por prateleira, seguindo o campo Posição no catálogo.</p>
     <label hidden>
      Perfil
@@ -877,7 +896,7 @@
   </dialog>
     <script defer="" src="/admin/consignment.js?v=2">
   </script>
-     <script defer="" src="/admin/admin.js?v=26.1-logistica-lista">
+     <script defer="" src="/admin/admin.js?v=26.2-logistica-unitaria">
   </script>
  </body>
 </html>
