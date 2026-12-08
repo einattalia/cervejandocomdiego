@@ -15,11 +15,11 @@ function setup(){
     throw new Error('Unexpected URL');
   };
 }
-test('PAC sandbox only; quotes 3 cans in the same package',async()=>{
+test('PAC and SEDEX in sandbox only; quotes 3 cans in the same package',async()=>{
   setup();const result=await pilot.quote(data(),'ip1');
-  assert.equal(result.sandbox,true);assert.equal(result.options.length,1);assert.equal(result.options[0].id,'1');assert.equal(result.options[0].cents,2490);
+  assert.equal(result.sandbox,true);assert.equal(result.options.length,2);assert.deepEqual(result.options.map(s=>s.id),['1','2']);assert.equal(result.options[0].cents,2490);assert.equal(result.options[1].cents,4200);
   const payload=JSON.parse(calls.at(-1).init.body);
-  assert.equal(payload.services,'1');assert.deepEqual(payload.volumes,[{width:20,height:15.7,length:26.5,weight:2.1,insurance:54}]);
+  assert.equal(payload.services,'1,2');assert.deepEqual(payload.volumes,[{width:20,height:15.7,length:26.5,weight:2.1,insurance:54}]);
 });
 test('12 cans use 6.5 kg in one package',async()=>{
   setup();const result=await pilot.quote(data(12),'ip2');assert.equal(result.package.weight,6.5);assert.equal(result.package.quantity,12);
@@ -36,4 +36,4 @@ test('no production API calls',async()=>{
   setup();process.env.VERCEL_ENV='production';await assert.rejects(pilot.quote(data(),'ip6'),{shippingStatus:403});
   setup();process.env.MELHOR_ENVIO_SANDBOX='false';await assert.rejects(pilot.quote(data(),'ip6'),{shippingStatus:403});assert.equal(calls.length,0);
 });
-test('no unsupported services shown',async()=>{setup();response=[{id:1,error:'unavailable'},{id:3,custom_price:25,custom_delivery_time:2}];const result=await pilot.quote(data(1),'ip7');assert.deepEqual(result.options,[])});
+test('no unsupported services shown',async()=>{setup();response=[{id:1,error:'unavailable'},{id:2,error:'unavailable'},{id:3,custom_price:25,custom_delivery_time:2}];const result=await pilot.quote(data(1),'ip7');assert.deepEqual(result.options,[])});

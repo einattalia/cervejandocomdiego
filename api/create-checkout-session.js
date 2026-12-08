@@ -5,7 +5,16 @@ const correiosPilot=require('../lib/correios-pilot');
 function json(res,status,body){res.status(status).setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(body));}
 function orderCode(){const d=new Date();return `CD${String(d.getUTCFullYear()).slice(-2)}${String(d.getUTCMonth()+1).padStart(2,'0')}${String(d.getUTCDate()).padStart(2,'0')}-${Math.random().toString(36).slice(2,7).toUpperCase()}`;}
 module.exports=async function handler(req,res){
- if(req.method==='GET')return json(res,200,{shippingEnabled:correiosPilot.enabled()&&correiosPilot.isSandbox(),pilotOnly:correiosPilot.enabled()});
+ if(req.method==='GET'){
+  // Read-only smoke test of the same quote path, restricted by the sandbox guard.
+  if(req.query?.pilotQuote==='1'){
+   try{
+    const body={items:[{type:'beer',slug:String(req.query.slug||''),quantity:Number(req.query.quantity)}],delivery:{type:'delivery',address:{cep:String(req.query.cep||'')}}};
+    return json(res,200,await correiosPilot.quote(body,req.headers['x-forwarded-for']||req.headers['x-real-ip']||req.socket?.remoteAddress));
+   }catch(error){return json(res,error.shippingStatus||400,{error:error.shippingStatus?error.message:'Não foi possível processar a cotação.'});}
+  }
+  return json(res,200,{shippingEnabled:correiosPilot.enabled()&&correiosPilot.isSandbox(),pilotOnly:correiosPilot.enabled()});
+ }
  if(req.method!=='POST')return json(res,405,{error:'Método não permitido.'});
  // Handle sandbox quotes independently of production Stripe and database write credentials.
  try{
