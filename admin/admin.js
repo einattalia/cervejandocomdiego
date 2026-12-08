@@ -14,7 +14,71 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();msg(authM
 $('#togglePassword').addEventListener('click',()=>{const input=$('#password'),show=input.type==='password';input.type=show?'text':'password';$('#togglePassword').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('#togglePassword').setAttribute('aria-pressed',String(show));});
 $('#resetBtn').addEventListener('click',async()=>{const email=$('#email').value.trim();if(!email)return msg(authMsg,'Informe o e-mail primeiro.','error');try{await req('/auth/v1/recover',{method:'POST',auth:false,body:{email}});msg(authMsg,'Se a conta existir, o Supabase enviará o e-mail de recuperação.','success')}catch(err){msg(authMsg,err.message,'error')}});
 $('#logoutBtn').addEventListener('click',async()=>{try{await req('/auth/v1/logout',{method:'POST'})}catch{}clearSession();location.reload()});
-function setView(name){$$('.view').forEach(v=>v.hidden=v.id!==name+'View');$$('.nav[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#pageTitle').textContent={dashboard:'Visão geral',beers:'Cervejas',kits:'Kits',consignment:'Parceiros & Consignação',orders:'Pedidos',analytics:'Estatísticas e relatórios',events:'Agenda Cervejeira',party:'Monte seu evento',settings:'Configurações'}[name];if(innerWidth<901)$('.sidebar').classList.remove('open');if(name==='consignment'&&session){window.consignmentBeers=beers;window.loadConsignment?.()}if(name==='analytics'){loadAnalytics().catch(analyticsError);loadBeerSalesReport().catch(salesReportError)}if(name==='directSales'&&session)loadDirectSales().catch(err=>msg($('#directSalesMsg'),err.message,'error'));if(name==='orders'&&session){refreshStripePayments(false);if(!orderRefreshTimer)orderRefreshTimer=window.setInterval(()=>{if(document.visibilityState!=='visible'||$('#ordersView')?.hidden)return;loadOrders().catch(err=>console.error('Não foi possível atualizar os pedidos:',err));if(Date.now()-lastOrderReconcileAt>=60_000)refreshStripePayments(true)},15_000)}else if(orderRefreshTimer){window.clearInterval(orderRefreshTimer);orderRefreshTimer=null}}
+const shippingForm = $('#shippingForm');
+const shippingProduct = $('#shippingProduct');
+const shippingFields = $('#shippingFields');
+const shippingMessage = $('#shippingMsg');
+let shippingRows = [];
+let shippingRequest = 0;
+
+async function openShipping() {
+  const request = ++shippingRequest;
+  shippingFields.disabled = true;
+  shippingProduct.disabled = true;
+  shippingProduct.replaceChildren(new Option('Selecione um produto', ''));
+  shippingForm.reset();
+  msg(shippingMessage, 'Carregando produtos…');
+  try {
+    const tables = ['beers', 'kits'];
+    const results = await Promise.all(tables.map(table => req(
+      '/rest/v1/' + table + '?select=id,' + (table === 'beers' ? 'title' : 'name') +
+      ',shipping_package,shipping_weight,shipping_length,shipping_width,shipping_height'
+    )));
+    if (request !== shippingRequest) return;
+    shippingRows = results.flatMap((rows, i) => rows.map(row => ({
+      ...row, table: tables[i], label: (i ? 'Kit · ' : 'Cerveja · ') + (row.title || row.name)
+    }))).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+    shippingRows.forEach((row, i) => shippingProduct.add(new Option(row.label, String(i))));
+    shippingProduct.disabled = false;
+    msg(shippingMessage, shippingRows.length ? '' : 'Nenhum produto cadastrado.');
+  } catch (err) {
+    if (request === shippingRequest) msg(shippingMessage, err.message, 'error');
+  }
+}
+
+shippingProduct.addEventListener('change', () => {
+  const row = shippingRows[shippingProduct.value];
+  shippingFields.disabled = !row;
+  for (const input of shippingFields.querySelectorAll('input')) input.value = row?.[input.name] ?? '';
+  msg(shippingMessage, row && !row.shipping_package ? 'Dados de envio pendentes.' : '');
+});
+
+shippingForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const row = shippingRows[shippingProduct.value];
+  if (!row || shippingFields.disabled) return;
+  const body = {};
+  for (const input of shippingFields.querySelectorAll('input')) {
+    body[input.name] = input.type === 'number' ? input.valueAsNumber : input.value.trim();
+  }
+  if (!body.shipping_package) return msg(shippingMessage, 'Informe a embalagem.', 'error');
+  const request = shippingRequest;
+  shippingProduct.disabled = shippingFields.disabled = true;
+  msg(shippingMessage, 'Salvando…');
+  try {
+    const saved = await req('/rest/v1/' + row.table + '?id=eq.' + encodeURIComponent(row.id) + '&select=id', {
+      method: 'PATCH', body, headers: { Prefer: 'return=representation' }
+    });
+    if (!saved?.length) throw new Error('Produto indisponível. Reabra a seção.');
+    Object.assign(row, body);
+    if (request === shippingRequest) msg(shippingMessage, 'Dados de envio salvos.', 'success');
+  } catch (err) {
+    if (request === shippingRequest) msg(shippingMessage, err.message, 'error');
+  } finally {
+    if (request === shippingRequest) shippingProduct.disabled = shippingFields.disabled = false;
+  }
+});
+function setView(name){$$('.view').forEach(v=>v.hidden=v.id!==name+'View');$$('.nav[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#pageTitle').textContent={dashboard:'Visão geral',beers:'Cervejas',kits:'Kits',shipping:'Logística e Frete',consignment:'Parceiros & Consignação',orders:'Pedidos',analytics:'Estatísticas e relatórios',events:'Agenda Cervejeira',party:'Monte seu evento',settings:'Configurações'}[name];if(innerWidth<901)$('.sidebar').classList.remove('open');if(name==='consignment'&&session){window.consignmentBeers=beers;window.loadConsignment?.()}if(name==='shipping')openShipping();if(name==='analytics'){loadAnalytics().catch(analyticsError);loadBeerSalesReport().catch(salesReportError)}if(name==='directSales'&&session)loadDirectSales().catch(err=>msg($('#directSalesMsg'),err.message,'error'));if(name==='orders'&&session){refreshStripePayments(false);if(!orderRefreshTimer)orderRefreshTimer=window.setInterval(()=>{if(document.visibilityState!=='visible'||$('#ordersView')?.hidden)return;loadOrders().catch(err=>console.error('Não foi possível atualizar os pedidos:',err));if(Date.now()-lastOrderReconcileAt>=60_000)refreshStripePayments(true)},15_000)}else if(orderRefreshTimer){window.clearInterval(orderRefreshTimer);orderRefreshTimer=null}}
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));$$('[data-go]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.go)));$('#menuBtn').addEventListener('click',()=>$('.sidebar').classList.toggle('open'));
 async function loadAll(){
 msg(appMsg,'Carregando dados…');
