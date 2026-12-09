@@ -2352,7 +2352,10 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 <p>Explore cervejas artesanais e importadas, descubra novos estilos e encontre kits especiais selecionados pelo Diegão.</p>
 </div>
 <div class="catalog-tools">
+<div class="catalog-search-row">
 <label class="catalog-search" for="catalogSearch"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg><input id="catalogSearch" type="search" autocomplete="off" placeholder="Buscar rótulo ou cervejaria" aria-label="Buscar por nome do rótulo ou cervejaria"/></label>
+<select id="catalogBrewery" class="catalog-brewery-select" aria-label="Filtrar por cervejaria"><option value="">Todas as cervejarias</option></select>
+</div>
 <div aria-label="Separação das cervejas" class="filters discovery-selections">
 <button aria-pressed="true" class="filter-btn active" data-filter="all" type="button">Todas</button>
 <button aria-pressed="false" class="filter-btn" data-filter="leves" type="button">Leves</button>
@@ -2670,6 +2673,11 @@ function renderBeerCatalog(){
 
       const stock=stockInfo(beer.stockStatus);
       card.dataset.stockStatus=beer.stockStatus||'in_stock';
+      const brewery=String(beer.detail?.brewery||'').trim();
+      const brand=String(beer.card?.brand||'').trim();
+      const breweryName=[brewery,brand].find(name=>name&&normalizeCardText(name)!=='nao divulgado')||'';
+      card.dataset.breweryName=breweryName;
+      card.dataset.brewery=normalizeCardText(breweryName).replace(/\s+/g,' ').trim();
       card.dataset.search=normalizeCardText([beer.card?.brand,beer.card?.name,beer.detail?.title,beer.detail?.style,beer.detail?.brewery].filter(Boolean).join(' '));
       if(stock.className==='sold-out') card.classList.add('is-sold-out');
 
@@ -2857,8 +2865,7 @@ const WHATSAPP_NUMBER='5516997927171';
 function openBeerModal(id){
   const card=[...document.querySelectorAll('#beerCatalogGrid .beer-card')].find(card=>card.dataset.target===id);
   if(!card) return;
-  applyCatalogFilter('all',{scroll:false});
-  if(catalogSearch){catalogSearch.value='';catalogSearchTerm='';refreshCatalogVisibility();}
+  resetCatalogFilters();
   card.scrollIntoView({behavior:'smooth',block:'center'});
   card.querySelector('.card-add')?.focus({preventScroll:true});
 }
@@ -2941,7 +2948,7 @@ function showFilterStatus(label,value,count){
   const clear=document.createElement('button');
   clear.type='button';
   clear.textContent='Ver todas';
-  clear.addEventListener('click',()=>applyCatalogFilter('all',{scroll:false}));
+  clear.addEventListener('click',resetCatalogFilters);
   filterStatus.append(text,clear);
 }
 
@@ -2949,6 +2956,31 @@ let activeCategoryFilter='all';
 let activeSpecificationFilter=null;
 let catalogSearchTerm='';
 const catalogSearch=document.getElementById('catalogSearch');
+const catalogBrewery=document.getElementById('catalogBrewery');
+
+function populateCatalogBreweries(){
+  if(!catalogBrewery) return;
+  const names=new Map();
+  [...document.querySelectorAll('#beerCatalogGrid .beer-card')].forEach(card=>{
+    const key=card.dataset.brewery;
+    if(key&&!names.has(key)) names.set(key,card.dataset.breweryName);
+  });
+  const selected=catalogBrewery.value;
+  catalogBrewery.replaceChildren(new Option('Todas as cervejarias',''));
+  [...names].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR',{sensitivity:'base'})).forEach(([key,name])=>{
+    catalogBrewery.add(new Option(name,key));
+  });
+  if(names.has(selected)) catalogBrewery.value=selected;
+}
+
+function resetCatalogFilters(){
+  catalogSearchTerm='';
+  if(catalogSearch) catalogSearch.value='';
+  if(catalogBrewery) catalogBrewery.value='';
+  applyCatalogFilter('all',{scroll:false});
+}
+
+populateCatalogBreweries();
 
 function aliasesFor(filter){
   const aliases={
@@ -2991,13 +3023,24 @@ function refreshCatalogVisibility(){
     }
     // A busca textual percorre o catálogo inteiro, independentemente
     // da categoria ou especificação selecionada anteriormente.
-    const match=catalogSearchTerm ? searchMatch : (categoryMatch&&specMatch);
+    const breweryMatch=!catalogBrewery?.value||card.dataset.brewery===catalogBrewery.value;
+    const match=breweryMatch&&(catalogSearchTerm ? searchMatch : (categoryMatch&&specMatch));
     card.hidden=!match;
     if(match){card.style.removeProperty('display');count++;}
     else card.style.setProperty('display','none','important');
   });
 
-  if(catalogSearchTerm){
+  if(catalogBrewery?.value){
+    const breweryLabel=catalogBrewery.selectedOptions[0]?.textContent||catalogBrewery.value;
+    const extra=catalogSearchTerm
+      ? ' · Busca: '+(catalogSearch?.value.trim()||catalogSearchTerm)
+      : activeSpecificationFilter
+        ? ' · '+activeSpecificationFilter.label+': '+activeSpecificationFilter.value
+        : activeCategoryFilter!=='all'
+          ? ' · '+(filterButtons.find(b=>b.dataset.filter===activeCategoryFilter)?.textContent.trim()||activeCategoryFilter)
+          : '';
+    showFilterStatus('Cervejaria',breweryLabel+extra,count);
+  }else if(catalogSearchTerm){
     showFilterStatus('Busca',catalogSearch?.value.trim()||catalogSearchTerm,count);
   }else if(activeSpecificationFilter){
     showFilterStatus(activeSpecificationFilter.label,activeSpecificationFilter.value,count);
@@ -3031,6 +3074,8 @@ function applySpecificationFilter(label,value,{scroll=true}={}){
   refreshCatalogVisibility();
   if(scroll) document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
+
+catalogBrewery?.addEventListener('change',refreshCatalogVisibility);
 
 catalogSearch?.addEventListener('input',()=>{
   catalogSearchTerm=normalizeCardText(catalogSearch.value.trim());
@@ -4478,6 +4523,14 @@ body.theme-light .checkout-dialog{background:#fdfdfd!important;color:#2c2c2c!imp
   header .mobile-nav{max-height:min(72vh,480px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;backdrop-filter:blur(16px)!important}
   header .mobile-nav>a{font-size:.95rem!important;line-height:1.2!important;padding:14px 16px!important}
 }
+</style>
+<style id="catalog-brewery-filter">
+.catalog-search-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;min-width:0}
+.catalog-search-row .catalog-search{flex:0 1 360px;min-width:0;max-width:100%!important;box-sizing:border-box}
+.catalog-brewery-select{width:min(260px,100%);max-width:100%;min-width:0;height:40px;padding:0 32px 0 13px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#0b0c0c;color:#f1f1f1;color-scheme:dark;font:inherit;font-size:.78rem;cursor:pointer;box-sizing:border-box}
+.catalog-brewery-select:focus{outline:0;border-color:#9aca3c;box-shadow:0 0 0 3px rgba(154,202,60,.15)}
+body.theme-light .catalog-brewery-select{background:#fdfdfd;color:#2e2e2e;border-color:rgba(58,58,58,.16);color-scheme:light}
+@media(max-width:640px){.catalog-search-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.catalog-search-row .catalog-search,.catalog-brewery-select{width:100%!important;max-width:none!important}}
 </style>
 </body>
 </html>
