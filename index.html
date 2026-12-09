@@ -2244,6 +2244,7 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
   box-shadow:none!important;
 }
 </style>
+<link rel="stylesheet" href="/assets/legal.css?v=1"/>
 </head>
 <body class="theme-light">
 <section id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageQuestion">
@@ -2483,6 +2484,13 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 <a aria-label="Enviar e-mail para Cervejando com Diego" href="https://mail.google.com/mail/?view=cm&fs=1&to=contato%40cervejandocomdiego.com.br" rel="noopener noreferrer" target="_blank">contato@cervejandocomdiego.com.br</a>
 </div>
 </div>
+<section class="shell legal-footer" aria-label="Políticas e informações legais"><strong>Políticas e informações legais</strong><nav class="legal-links" aria-label="Políticas"><a href="/politicas?tipo=privacidade">Política de Privacidade</a>
+<a href="/politicas?tipo=termos">Termos e Condições de Compra</a>
+<a href="/politicas?tipo=trocas">Trocas e Devoluções</a>
+<a href="/politicas?tipo=entrega">Entrega e Frete</a>
+<a href="/politicas?tipo=cookies">Política de Cookies</a>
+<a href="/politicas?tipo=consumo">Consumo Responsável</a>
+<a href="/politicas?tipo=identificacao">Identificação do fornecedor</a><button type="button" data-cookie-preferences>Preferências de cookies</button></nav><p id="legalSupplier" hidden></p><p>Se beber, não dirija.</p></section>
 <p class="developer-credit"><a href="https://www.ameninadovideo016.com.br/" target="_blank" rel="noopener noreferrer">Desenvolvido pela AMDV-016</a></p>
 </footer>
 <div id="beerModalMount"></div>
@@ -2545,6 +2553,7 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
     <div class="checkout-order-summary"><div><span>Itens</span><strong id="checkoutItemsCount">0</strong></div><div><span>Subtotal</span><strong id="checkoutSubtotal">R$ 0,00</strong></div><div><span>Entrega</span><strong id="checkoutDeliveryFee">R$ 0,00</strong></div><div><span>Total</span><strong id="checkoutTotal">R$ 0,00</strong></div></div>
     <p class="checkout-payment-note">Pagamento disponível conforme os métodos configurados no Stripe. Cartão já pode ser habilitado; Pix pode ser ativado pela conta Stripe quando disponível.</p>
     <label class="age-confirmation" for="ageConfirmed"><input id="ageConfirmed" name="ageConfirmed" type="checkbox" required/><span><strong>Declaro ter 18 anos ou mais</strong> e estar ciente de que a venda de bebidas alcoólicas para menores de idade é proibida.</span></label>
+    <div id="legalCheckout" hidden><label class="age-confirmation"><input type="checkbox" id="legalTermsAccepted"/><span>Li e concordo com os <a class="legal-inline-link" id="legalTermsLink" href="/politicas?tipo=termos" target="_blank" rel="noopener">Termos e Condições de Compra</a>.</span></label><p class="checkout-payment-note">Consulte a <a class="legal-inline-link" href="/politicas?tipo=privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p></div>
     <div class="checkout-message" id="checkoutMessage" aria-live="polite"></div>
     <button class="checkout-pay" id="checkoutPay" type="submit" disabled>Ir para pagamento seguro</button>
   </form>
@@ -3593,7 +3602,7 @@ bootCervejandoSite().then(()=>{
   dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
 })();
 </script>
-<script src="data/checkout.js?v=24.2"></script><script src="data/analytics.js?v=1.0.0"></script>
+<script src="/data/legal.js?v=1"></script><script src="data/checkout.js?v=24.3-legal"></script><script src="data/analytics.js?v=1.1-consent"></script>
 <style>@keyframes fall{to{transform:translateY(900px) rotate(360deg)}}
 /* ===== CATÁLOGO EXPANDIDO v17.1 ===== */
 .feature-icon svg,.circle-btn svg{width:20px;height:20px;display:block}

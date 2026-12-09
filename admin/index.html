@@ -99,6 +99,7 @@
       <button class="nav" data-view="party">
        Monte seu evento
       </button>
+      <button class="nav" data-view="legal">Políticas e informações legais</button>
       <button class="nav" data-view="settings">
        Configurações
       </button>
@@ -438,6 +439,7 @@
        <button class="primary" id="savePartyContent" type="button">Salvar informativos e calculadora</button><p class="message" id="partyContentMsg" aria-live="polite"></p>
       </section>
      </div>
+     <div class="view" hidden id="legalView"><section class="panel"><h3>Políticas e informações legais</h3><p>Edite e salve minutas. Publique somente após preencher os dados do fornecedor e revisar o conteúdo jurídico. Versões publicadas são preservadas.</p><form class="form-grid" id="legalForm"><label>Documento<select id="legalSlug"><option value="privacidade">Política de Privacidade</option><option value="termos">Termos e Condições de Compra</option><option value="trocas">Trocas e Devoluções</option><option value="entrega">Entrega e Frete</option><option value="cookies">Política de Cookies</option><option value="consumo">Consumo Responsável</option><option value="identificacao">Identificação do fornecedor</option></select></label><label>Título<input id="legalTitle" required maxlength="150"></label><label>Conteúdo<textarea id="legalContent" rows="19" required maxlength="30000"></textarea></label><p id="legalStatus" aria-live="polite"></p><button type="submit" class="primary">Salvar rascunho</button><label><input type="checkbox" id="legalReview"> Confirmei os dados e a revisão jurídica desta versão.</label><button type="button" id="legalPublish" class="primary">Publicar no site</button><a id="legalPreview" href="/politicas?tipo=privacidade" target="_blank" rel="noopener">Abrir página pública ↗</a></form><h3>Histórico de versões</h3><ul id="legalHistory"></ul><p id="legalMsg" class="message" aria-live="polite"></p></section></div>
      <div class="view" hidden="" id="settingsView">
       <section class="panel narrow">
        <p class="eyebrow">
@@ -894,7 +896,7 @@
   </dialog>
     <script defer="" src="/admin/consignment.js?v=2">
   </script>
-     <script defer="" src="/admin/admin.js?v=26.4-ordem-publica">
+     <script defer="" src="/admin/admin.js?v=26.5-politicas">
   </script>
  </body>
 </html>
