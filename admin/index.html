@@ -233,9 +233,10 @@
        </div>
        <div class="toolbar">
         <input id="beerSearch" placeholder="Buscar rótulo ou cervejaria…" type="search"/>
+        <label>Visibilidade <select id="beerVisibilityFilter"><option value="active" selected>No site (ativas)</option><option value="inactive">Inativas (ocultas)</option><option value="all">Todas as cervejas</option></select></label>
         <label>Logística <select id="beerLogisticsFilter"><option value="">Todas</option><option value="pending">Dados logísticos pendentes</option><option value="complete">Dados logísticos preenchidos</option></select></label>
        </div>
-       <p id="beerOrderHelp" class="beer-order-help muted">Arraste pelo ícone de seis pontos para mudar a ordem das cervejas no catálogo. A nova sequência é salva automaticamente.</p>
+       <p id="beerOrderHelp" class="beer-order-help muted">Esta é a mesma sequência do catálogo público. Arraste pelo ícone de seis pontos; a ordem é salva automaticamente.</p>
        <p class="message beer-order-message" id="beerOrderMsg" role="status" aria-live="polite"></p>
        <div class="beer-list" id="beerList">
        </div>
@@ -893,7 +894,7 @@
   </dialog>
     <script defer="" src="/admin/consignment.js?v=2">
   </script>
-     <script defer="" src="/admin/admin.js?v=26.3-ordem-cervejas">
+     <script defer="" src="/admin/admin.js?v=26.4-ordem-publica">
   </script>
  </body>
 </html>

@@ -69,17 +69,19 @@
     return response.json();
   }
 
+  window.getCervejandoBeerOrder=()=>supabaseFetch('/rest/v1/beers?select=slug,sort_order&active=eq.true&order=sort_order.asc,id.asc');
+
   window.loadCervejandoCatalog=async function(){
     const fallback=Array.isArray(window.CERVEJANDO_BEERS)?window.CERVEJANDO_BEERS:[];
     const kitFallback=Array.isArray(window.CERVEJANDO_KITS)?window.CERVEJANDO_KITS:[];
     try{
       const [rows,tagRows]=await Promise.all([
-        supabaseFetch('/rest/v1/beers?select=id,slug,brand,name,title,subtitle,style,brewery,volume,abv,ibu,hops,description,intensity,bitterness,profile,recommendation,image_url,image_alt,signal,active,featured,sort_order,order_name,price,stock_status,is_pre_launch,pickup_date,media_urls&active=eq.true&order=sort_order.asc'),
+        supabaseFetch('/rest/v1/beers?select=id,slug,brand,name,title,subtitle,style,brewery,volume,abv,ibu,hops,description,intensity,bitterness,profile,recommendation,image_url,image_alt,signal,active,featured,sort_order,order_name,price,stock_status,is_pre_launch,pickup_date,media_urls&active=eq.true&order=sort_order.asc,id.asc'),
         supabaseFetch('/rest/v1/beer_tags?select=beer_id,tag')
       ]);
 
-      if(!Array.isArray(rows)||rows.length===0){
-        throw new Error('Catálogo remoto vazio');
+      if(!Array.isArray(rows)){
+        throw new Error('Resposta inválida do catálogo remoto');
       }
 
       const tagsByBeer=new Map();

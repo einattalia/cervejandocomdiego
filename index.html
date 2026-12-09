@@ -2549,7 +2549,7 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
     <button class="checkout-pay" id="checkoutPay" type="submit" disabled>Ir para pagamento seguro</button>
   </form>
 </dialog>
-<script src="data/cervejas.js?v=23.0"></script><script src="data/supabase.js?v=24.1"></script><script src="data/events.js?v=20.5.3"></script><script>
+<script src="data/cervejas.js?v=23.0"></script><script src="data/supabase.js?v=24.2-ordem-publica"></script><script src="data/events.js?v=20.5.3"></script><script>
 /* ===== CATÁLOGO DATA-DRIVEN v17.1 ===== */
 function createNode(tag,className,text){
   const node=document.createElement(tag);
@@ -2653,7 +2653,7 @@ function renderFridge(beers){
 
 function renderBeerCatalog(){
   const source=Array.isArray(window.CERVEJANDO_BEERS)?window.CERVEJANDO_BEERS:[];
-  const beers=[...source].sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
+  const beers=document.documentElement.dataset.catalogSource==='supabase'?[...source]:[...source].sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
   renderFridge(beers);
   const grid=document.getElementById('beerCatalogGrid');
   const modalMount=document.getElementById('beerModalMount');
@@ -3541,7 +3541,32 @@ document.addEventListener('click',event=>{
 })();
 
 }
-bootCervejandoSite();
+bootCervejandoSite().then(()=>{
+  // Ao voltar ao site, buscar novamente a ordem publicada sem recriar os cards,
+  // perder os filtros ativos ou interferir no carrinho.
+  let orderRefresh=false;
+  async function refreshPublishedBeerOrder(){
+    if(orderRefresh||document.visibilityState!=='visible'||typeof window.getCervejandoBeerOrder!=='function'||document.documentElement.dataset.catalogSource!=='supabase')return;
+    orderRefresh=true;
+    try{
+      const rows=await window.getCervejandoBeerOrder();
+      const grid=document.getElementById('beerCatalogGrid');
+      if(!grid||!Array.isArray(rows))return;
+      const cards=[...grid.querySelectorAll('.beer-card')],bySlug=new Map(cards.map(card=>[card.dataset.target,card]));
+      if(rows.length!==cards.length||new Set(rows.map(row=>row.slug)).size!==rows.length||rows.some(row=>!bySlug.has(row.slug)))return;
+      const beersBySlug=new Map((window.CERVEJANDO_BEERS||[]).map(beer=>[beer.slug,beer]));
+      if(rows.some(row=>!beersBySlug.has(row.slug)))return;
+      const changed=rows.some((row,i)=>cards[i].dataset.target!==row.slug);
+      rows.forEach(row=>{bySlug.get(row.slug).dataset.order=String(row.sort_order??0);beersBySlug.get(row.slug).sortOrder=Number(row.sort_order)||0});
+      window.CERVEJANDO_BEERS=rows.map(row=>beersBySlug.get(row.slug));
+      if(changed)rows.forEach(row=>grid.append(bySlug.get(row.slug)));
+    }catch(error){console.warn('Não foi possível atualizar a ordem do catálogo.',error)}
+    finally{orderRefresh=false}
+  }
+  window.addEventListener('focus',refreshPublishedBeerOrder);
+  window.addEventListener('pageshow',event=>{if(event.persisted)refreshPublishedBeerOrder()});
+  document.addEventListener('visibilitychange',refreshPublishedBeerOrder);
+});
 
 
 

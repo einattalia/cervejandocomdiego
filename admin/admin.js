@@ -219,7 +219,7 @@ $('#analyticsApply')?.addEventListener('click',()=>{invalidateAnalyticsReport();
 $('#analyticsDownload')?.addEventListener('click',downloadAnalyticsReport);
 $('#analyticsStart')?.addEventListener('change',()=>{$('#analyticsPreset').value='custom';invalidateAnalyticsReport()});
 $('#analyticsEnd')?.addEventListener('change',()=>{$('#analyticsPreset').value='custom';invalidateAnalyticsReport()});
-async function loadBeers(){const [rows,costRows]=await Promise.all([req('/rest/v1/beers?select=*&order=sort_order.asc'),req('/rest/v1/beer_purchase_costs?select=beer_id,purchase_cost')]);const costs=new Map((costRows||[]).map(row=>[row.beer_id,row.purchase_cost]));beers=(rows||[]).map(beer=>({...beer,purchase_cost:costs.get(beer.id)??null}));renderBeers();renderUnitShippingSaved();syncDirectSaleBeerOptions();$('#statTotal').textContent=beers.length;$('#statActive').textContent=beers.filter(b=>b.active).length;$('#statSold').textContent=beers.filter(b=>b.stock_status==='sold_out').length;renderRecent()}
+async function loadBeers(){const [rows,costRows]=await Promise.all([req('/rest/v1/beers?select=*&order=sort_order.asc,id.asc'),req('/rest/v1/beer_purchase_costs?select=beer_id,purchase_cost')]);const costs=new Map((costRows||[]).map(row=>[row.beer_id,row.purchase_cost]));beers=(rows||[]).map(beer=>({...beer,purchase_cost:costs.get(beer.id)??null}));renderBeers();renderUnitShippingSaved();syncDirectSaleBeerOptions();$('#statTotal').textContent=beers.length;$('#statActive').textContent=beers.filter(b=>b.active).length;$('#statSold').textContent=beers.filter(b=>b.stock_status==='sold_out').length;renderRecent()}
 const kitDlg=$('#kitDialog');
 const kitCategoryLabel={glassware:'Copo',gift:'Brinde',packaging:'Embalagem',other:'Outro'};
 function kitStockUpdate(id,value){
@@ -344,30 +344,34 @@ function beerRow(b,mini=false){const row=document.createElement('div');row.class
 const beerOrderList=$('#beerList'), beerOrderMsg=$('#beerOrderMsg');
 let beerOrderSaving=false, beerOrderNeedsReload=false, beerDrag=null;
 const beerOrderFiltered=()=>Boolean($('#beerSearch').value.trim()||$('#beerLogisticsFilter').value);
+const beerVisibility=()=>$('#beerVisibilityFilter').value;
+const activeCatalogBeers=()=>beers.filter(b=>b.active===true);
 const nextBeerSortOrder=()=>Math.max(0,...beers.map(b=>Number(b.sort_order)||0))+1;
 const beerOrderRows=()=>[...beerOrderList.children];
 const beerOrderIds=()=>beerOrderRows().map(row=>row.dataset.beerId);
-const beerOrderAllowed=()=>!beerOrderSaving&&!beerOrderNeedsReload&&!beerOrderFiltered()&&beers.length>1;
+const beerOrderAllowed=()=>!beerOrderSaving&&!beerOrderNeedsReload&&!beerOrderFiltered()&&beerVisibility()==='active'&&activeCatalogBeers().length>1;
 function renderBeers(){
   if(beerDrag)finishBeerDrag(false);
   const q=$('#beerSearch').value.trim().toLowerCase(),filter=$('#beerLogisticsFilter').value;
   const allowed=beerOrderAllowed();
-  $('#beerOrderHelp').textContent=beerOrderFiltered()
-    ?'Limpe a busca e selecione Todas em Logística para reorganizar o catálogo inteiro.'
-    :'Arraste pelo ícone de seis pontos para mudar a ordem das cervejas no catálogo. A nova sequência é salva automaticamente.';
+  $('#beerOrderHelp').textContent=beerVisibility()!=='active'
+    ?'Selecione No site para reorganizar as cervejas exibidas ao cliente.'
+    :beerOrderFiltered()
+      ?'Limpe a busca e selecione Todas em Logística para reorganizar a lista completa do site.'
+      :'Esta é a mesma sequência do catálogo público. Arraste pelo ícone de seis pontos; a ordem é salva automaticamente.';
   beerOrderList.replaceChildren();
-  beers.filter(b=>(!q||`${b.title} ${b.name} ${b.brewery} ${b.brand}`.toLowerCase().includes(q))&&(!filter||(filter==='complete')===unitLogisticsComplete(b))).forEach(b=>{
+  beers.filter(b=>(beerVisibility()==='all'||(beerVisibility()==='active'?b.active===true:b.active!==true))&&(!q||`${b.title} ${b.name} ${b.brewery} ${b.brand}`.toLowerCase().includes(q))&&(!filter||(filter==='complete')===unitLogisticsComplete(b))).forEach(b=>{
     const row=beerRow(b);row.dataset.beerId=String(b.id);
     const media=document.createElement('div');media.className='beer-reorder-media';
     const handle=document.createElement('button');handle.type='button';handle.className='beer-order-handle';handle.textContent='⠿';handle.disabled=!allowed;
     handle.setAttribute('aria-label','Reordenar '+(b.title||b.name));
-    handle.title=allowed?'Arraste para reordenar ou use as setas do teclado.':'Disponível na lista completa de cervejas.';
+    handle.title=allowed?'Arraste para reordenar ou use as setas do teclado.':'Disponível na lista completa de cervejas ativas no site.';
     const image=row.firstElementChild;row.prepend(media);media.append(handle,image);beerOrderList.append(row);
   });
 }
 function setBeerOrderBusy(busy){
   beerOrderSaving=busy;beerOrderList.inert=busy;beerOrderList.setAttribute('aria-busy',String(busy));
-  $('#beerSearch').disabled=busy;$('#beerLogisticsFilter').disabled=busy;
+  $('#beerSearch').disabled=busy;$('#beerLogisticsFilter').disabled=busy;$('#beerVisibilityFilter').disabled=busy;
   $('#newBeerBtn').disabled=busy;$('#newBeerTop').disabled=busy;
 }
 function beerOrderChanges(current,ids){
@@ -379,10 +383,15 @@ function beerOrderChanges(current,ids){
   const unique=ranks.every((rank,i)=>Number.isInteger(rank)&&(i===0||rank>ranks[i-1]));
   return ids.map((id,i)=>({beer:byId.get(id),rank:unique?ranks[i]:i+1})).filter(({beer,rank})=>beer.sort_order!==rank);
 }
+function mergeActiveBeerOrder(current,ids){
+  const active=current.filter(b=>b.active===true).map(b=>String(b.id));
+  if(ids.length!==active.length||new Set(ids).size!==active.length||ids.some(id=>!active.includes(id)))throw new Error('A lista de cervejas ativas mudou. Atualize o painel.');
+  let i=0;return current.map(b=>b.active===true?ids[i++]:String(b.id));
+}
 async function persistBeerOrder(ids,focusId){
   if(!beerOrderAllowed()){renderBeers();return}
-  let changes;
-  try{changes=beerOrderChanges(beers,ids)}catch(err){renderBeers();msg(beerOrderMsg,err.message,'error');return}
+  let changes,fullIds;
+  try{fullIds=mergeActiveBeerOrder(beers,ids);changes=beerOrderChanges(beers,fullIds)}catch(err){renderBeers();msg(beerOrderMsg,err.message,'error');return}
   if(!changes.length){renderBeers();return}
   setBeerOrderBusy(true);msg(beerOrderMsg,'Salvando a nova ordem…');
   try{
@@ -393,9 +402,12 @@ async function persistBeerOrder(ids,focusId){
       }));
       const failure=results.find(result=>result.status==='rejected');if(failure)throw failure.reason;
     }
+    // Conferir a mesma consulta pública que determina a sequência no catálogo.
+    const publicRows=await req('/rest/v1/beers?select=id,sort_order&active=eq.true&order=sort_order.asc,id.asc',{auth:false});
+    if(!Array.isArray(publicRows)||publicRows.length!==ids.length||publicRows.some((row,i)=>String(row.id)!==ids[i]))throw new Error('A ordem exibida no site ainda não foi confirmada.');
     changes.forEach(({beer,rank})=>{beer.sort_order=rank});
-    const byId=new Map(beers.map(b=>[String(b.id),b]));beers=ids.map(id=>byId.get(id));
-    renderRecent();msg(beerOrderMsg,'Ordem salva! O catálogo foi atualizado.','success');
+    const byId=new Map(beers.map(b=>[String(b.id),b]));beers=fullIds.map(id=>byId.get(id));
+    renderRecent();msg(beerOrderMsg,'Ordem salva e confirmada no catálogo do site!','success');
   }catch(err){
     try{await loadBeers()}catch{beerOrderNeedsReload=true}
     msg(beerOrderMsg,beerOrderNeedsReload?'Não foi possível confirmar a ordem. Recarregue o painel antes de tentar novamente.':'Não foi possível salvar toda a sequência. A lista foi atualizada com a ordem registrada no banco. Tente novamente. '+err.message,'error');
@@ -457,7 +469,7 @@ beerOrderList.addEventListener('keydown',e=>{
   if(target<0||target>=ids.length)return;
   [ids[index],ids[target]]=[ids[target],ids[index]];void persistBeerOrder(ids,id);
 });
-$('#beerSearch').addEventListener('input',renderBeers);$('#beerLogisticsFilter').addEventListener('change',renderBeers);
+$('#beerSearch').addEventListener('input',renderBeers);$('#beerLogisticsFilter').addEventListener('change',renderBeers);$('#beerVisibilityFilter').addEventListener('change',renderBeers);
 function renderRecent(){const el=$('#recentBeers');el.replaceChildren();beers.slice(0,5).forEach(b=>el.append(beerRow(b,true)))}
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function orderStatusLabel(v){return {awaiting_payment:'Aguardando pagamento',paid:'Pago',preparing:'Separando',ready:'Pronto',out_for_delivery:'Saiu para entrega',completed:'Concluído',cancelled:'Cancelado'}[v]||v||'Novo'}
