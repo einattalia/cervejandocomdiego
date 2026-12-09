@@ -341,7 +341,123 @@ function beerImage(src){if(!src)return '/assets/favicon.png';const value=String(
 function setBeerImage(img,src){img.src=beerImage(src);img.addEventListener('error',()=>{if(!img.dataset.fallback){img.dataset.fallback='1';img.src='/assets/favicon.png'}},{once:true})}
 async function deleteBeerPreservingOrders(id,name){try{await req('/rest/v1/beers?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}});return}catch(err){if(!/foreign key constraint|violates foreign key/i.test(err.message))throw err;await req('/rest/v1/beers?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:{active:false,featured:false},headers:{Prefer:'return=minimal'}});window.alert('“'+name+'” possui vínculos com pedidos ou kits. Foi removida do catálogo e mantida como inativa para preservar o histórico.')}}
 function beerRow(b,mini=false){const row=document.createElement('div');row.className=mini?'mini-row':'beer-row';const img=document.createElement('img');setBeerImage(img,b.image_url);img.alt='';const info=document.createElement('div');info.className='beer-row-info';const h=document.createElement('h4');h.textContent=b.title||b.name;const p=document.createElement('p');p.textContent=`${b.style||'Estilo não informado'} · ${b.volume||'Volume não informado'} · ${price(b.price)}`;info.append(h,p);if(!mini){const logistics=document.createElement('span');const ready=unitLogisticsComplete(b);logistics.className='unit-logistics-status '+(ready?'complete':'pending');logistics.textContent=ready?'Logística preenchida · '+b.unit_weight_g+' g/un.':'Logística pendente';info.append(logistics);const label=document.createElement('label');label.className='check fridge-toggle';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=b.featured===true;toggle.setAttribute('aria-label','Mostrar na geladeira: '+(b.title||b.name));label.append(toggle,document.createTextNode(' Mostrar na geladeira'));info.append(label);toggle.addEventListener('change',async()=>{const selected=toggle.checked;toggle.disabled=true;try{if(selected&&b.active){const rows=await req('/rest/v1/beers?select=id&featured=eq.true&active=eq.true');if(rows.filter(x=>x.id!==b.id).length>=8)throw new Error('A geladeira comporta 8 rótulos. Desmarque outro antes de adicionar este.');}await req('/rest/v1/beers?id=eq.'+encodeURIComponent(b.id),{method:'PATCH',body:{featured:selected},headers:{Prefer:'return=minimal'}});b.featured=selected;msg(appMsg,'Seleção da geladeira salva.','success');}catch(err){toggle.checked=b.featured===true;msg(appMsg,err.message,'error');}finally{toggle.disabled=false;}});}if(!mini){const specs=document.createElement('div');specs.className='beer-admin-specs';[['Cervejaria',b.brewery],['ABV',b.abv]].forEach(([label,value])=>{const item=document.createElement('span');item.innerHTML=`<b>${label}:</b> ${value||'Não informado'}`;specs.append(item)});info.append(specs)}const badge=document.createElement('span');badge.className='badge';badge.textContent=b.active?stockLabel(b.stock_status):'Inativo';row.append(img,info,badge);if(!mini){const actions=document.createElement('div');actions.className='beer-row-actions';const btn=document.createElement('button');btn.className='edit-btn';btn.type='button';btn.textContent='Editar';btn.addEventListener('click',()=>openEditor(b));const del=document.createElement('button');del.className='edit-btn delete-btn';del.type='button';del.textContent='Excluir';del.addEventListener('click',async()=>{if(!window.confirm(`Excluir a cerveja “${b.title||b.name}”? Essa ação não pode ser desfeita.`))return;del.disabled=true;try{await deleteBeerPreservingOrders(b.id,b.title||b.name);window.location.reload()}catch(err){msg(appMsg,'Não foi possível excluir. Verifique se esta cerveja está vinculada a pedidos ou kits. '+err.message,'error')}finally{del.disabled=false}});actions.append(btn,del);row.append(actions)}return row}
-function renderBeers(){const q=$('#beerSearch').value.trim().toLowerCase(),list=$('#beerList');list.replaceChildren();const filter=$('#beerLogisticsFilter').value;beers.filter(b=>(!q||`${b.title} ${b.name} ${b.brewery} ${b.brand}`.toLowerCase().includes(q))&&(!filter||(filter==='complete')===unitLogisticsComplete(b))).forEach(b=>list.append(beerRow(b)))}$('#beerSearch').addEventListener('input',renderBeers);$('#beerLogisticsFilter').addEventListener('change',renderBeers);
+const beerOrderList=$('#beerList'), beerOrderMsg=$('#beerOrderMsg');
+let beerOrderSaving=false, beerOrderNeedsReload=false, beerDrag=null;
+const beerOrderFiltered=()=>Boolean($('#beerSearch').value.trim()||$('#beerLogisticsFilter').value);
+const nextBeerSortOrder=()=>Math.max(0,...beers.map(b=>Number(b.sort_order)||0))+1;
+const beerOrderRows=()=>[...beerOrderList.children];
+const beerOrderIds=()=>beerOrderRows().map(row=>row.dataset.beerId);
+const beerOrderAllowed=()=>!beerOrderSaving&&!beerOrderNeedsReload&&!beerOrderFiltered()&&beers.length>1;
+function renderBeers(){
+  if(beerDrag)finishBeerDrag(false);
+  const q=$('#beerSearch').value.trim().toLowerCase(),filter=$('#beerLogisticsFilter').value;
+  const allowed=beerOrderAllowed();
+  $('#beerOrderHelp').textContent=beerOrderFiltered()
+    ?'Limpe a busca e selecione Todas em Logística para reorganizar o catálogo inteiro.'
+    :'Arraste pelo ícone de seis pontos para mudar a ordem das cervejas no catálogo. A nova sequência é salva automaticamente.';
+  beerOrderList.replaceChildren();
+  beers.filter(b=>(!q||`${b.title} ${b.name} ${b.brewery} ${b.brand}`.toLowerCase().includes(q))&&(!filter||(filter==='complete')===unitLogisticsComplete(b))).forEach(b=>{
+    const row=beerRow(b);row.dataset.beerId=String(b.id);
+    const media=document.createElement('div');media.className='beer-reorder-media';
+    const handle=document.createElement('button');handle.type='button';handle.className='beer-order-handle';handle.textContent='⠿';handle.disabled=!allowed;
+    handle.setAttribute('aria-label','Reordenar '+(b.title||b.name));
+    handle.title=allowed?'Arraste para reordenar ou use as setas do teclado.':'Disponível na lista completa de cervejas.';
+    const image=row.firstElementChild;row.prepend(media);media.append(handle,image);beerOrderList.append(row);
+  });
+}
+function setBeerOrderBusy(busy){
+  beerOrderSaving=busy;beerOrderList.inert=busy;beerOrderList.setAttribute('aria-busy',String(busy));
+  $('#beerSearch').disabled=busy;$('#beerLogisticsFilter').disabled=busy;
+  $('#newBeerBtn').disabled=busy;$('#newBeerTop').disabled=busy;
+}
+function beerOrderChanges(current,ids){
+  if(ids.length!==current.length||new Set(ids).size!==current.length)throw new Error('A lista de cervejas mudou. Atualize o painel.');
+  const byId=new Map(current.map(b=>[String(b.id),b]));
+  if(ids.some(id=>!byId.has(id)))throw new Error('A lista de cervejas mudou. Atualize o painel.');
+  if(ids.every((id,i)=>id===String(current[i].id)))return [];
+  const ranks=current.map(b=>b.sort_order);
+  const unique=ranks.every((rank,i)=>Number.isInteger(rank)&&(i===0||rank>ranks[i-1]));
+  return ids.map((id,i)=>({beer:byId.get(id),rank:unique?ranks[i]:i+1})).filter(({beer,rank})=>beer.sort_order!==rank);
+}
+async function persistBeerOrder(ids,focusId){
+  if(!beerOrderAllowed()){renderBeers();return}
+  let changes;
+  try{changes=beerOrderChanges(beers,ids)}catch(err){renderBeers();msg(beerOrderMsg,err.message,'error');return}
+  if(!changes.length){renderBeers();return}
+  setBeerOrderBusy(true);msg(beerOrderMsg,'Salvando a nova ordem…');
+  try{
+    for(let i=0;i<changes.length;i+=6){
+      const results=await Promise.allSettled(changes.slice(i,i+6).map(async ({beer,rank})=>{
+        const rows=await req('/rest/v1/beers?id=eq.'+encodeURIComponent(beer.id)+'&select=id,sort_order',{method:'PATCH',body:{sort_order:rank},headers:{Prefer:'return=representation'}});
+        if(!Array.isArray(rows)||rows.length!==1||rows[0].sort_order!==rank)throw new Error('Não foi possível confirmar a posição de um rótulo.');
+      }));
+      const failure=results.find(result=>result.status==='rejected');if(failure)throw failure.reason;
+    }
+    changes.forEach(({beer,rank})=>{beer.sort_order=rank});
+    const byId=new Map(beers.map(b=>[String(b.id),b]));beers=ids.map(id=>byId.get(id));
+    renderRecent();msg(beerOrderMsg,'Ordem salva! O catálogo foi atualizado.','success');
+  }catch(err){
+    try{await loadBeers()}catch{beerOrderNeedsReload=true}
+    msg(beerOrderMsg,beerOrderNeedsReload?'Não foi possível confirmar a ordem. Recarregue o painel antes de tentar novamente.':'Não foi possível salvar toda a sequência. A lista foi atualizada com a ordem registrada no banco. Tente novamente. '+err.message,'error');
+  }finally{
+    setBeerOrderBusy(false);renderBeers();
+    if(focusId)beerOrderRows().find(row=>row.dataset.beerId===focusId)?.querySelector('.beer-order-handle')?.focus({preventScroll:true});
+  }
+}
+function moveBeerDrag(){
+  if(!beerDrag||!beerDrag.moved)return;
+  const {row,y,centerOffset}=beerDrag,center=y+centerOffset;
+  const before=beerOrderRows().filter(other=>other!==row).find(other=>{const rect=other.getBoundingClientRect();return center<rect.top+rect.height/2});
+  if(before){if(row.nextElementSibling!==before)beerOrderList.insertBefore(row,before)}
+  else if(row!==beerOrderList.lastElementChild)beerOrderList.append(row);
+}
+function beerDragScroll(){
+  if(!beerDrag)return;
+  if(beerDrag.moved){
+    const top=innerWidth<=560?112:72,bottom=innerHeight-72;
+    const delta=beerDrag.y<top?-Math.min(24,(top-beerDrag.y)/3):beerDrag.y>bottom?Math.min(24,(beerDrag.y-bottom)/3):0;
+    if(delta){window.scrollBy(0,delta);moveBeerDrag()}
+  }
+  beerDrag.frame=requestAnimationFrame(beerDragScroll);
+}
+function finishBeerDrag(save){
+  if(!beerDrag)return;
+  const drag=beerDrag;beerDrag=null;cancelAnimationFrame(drag.frame);
+  drag.row.classList.remove('beer-order-dragging');beerOrderList.classList.remove('beer-order-active');
+  if(beerOrderList.hasPointerCapture(drag.pointerId))beerOrderList.releasePointerCapture(drag.pointerId);
+  const ids=beerOrderIds();
+  if(save&&drag.moved&&ids.some((id,i)=>id!==drag.original[i]))void persistBeerOrder(ids);
+  else if(drag.moved)renderBeers();
+}
+beerOrderList.addEventListener('pointerdown',e=>{
+  const handle=e.target.closest('.beer-order-handle');
+  if(!handle||handle.disabled||!beerOrderAllowed()||beerDrag||!e.isPrimary||e.button!==0)return;
+  e.preventDefault();
+  const row=handle.closest('.beer-row'),rect=row.getBoundingClientRect();
+  beerDrag={row,pointerId:e.pointerId,startY:e.clientY,y:e.clientY,centerOffset:rect.top+rect.height/2-e.clientY,original:beerOrderIds(),moved:false,frame:null};
+  beerOrderList.setPointerCapture(e.pointerId);beerDrag.frame=requestAnimationFrame(beerDragScroll);
+});
+beerOrderList.addEventListener('pointermove',e=>{
+  if(!beerDrag||e.pointerId!==beerDrag.pointerId)return;
+  beerDrag.y=e.clientY;
+  if(!beerDrag.moved&&Math.abs(e.clientY-beerDrag.startY)>=5){
+    beerDrag.moved=true;beerDrag.row.classList.add('beer-order-dragging');beerOrderList.classList.add('beer-order-active');
+  }
+  moveBeerDrag();
+});
+beerOrderList.addEventListener('pointerup',e=>{if(beerDrag?.pointerId===e.pointerId)finishBeerDrag(true)});
+beerOrderList.addEventListener('pointercancel',e=>{if(beerDrag?.pointerId===e.pointerId)finishBeerDrag(false)});
+beerOrderList.addEventListener('lostpointercapture',e=>{if(beerDrag?.pointerId===e.pointerId)finishBeerDrag(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&beerDrag){e.preventDefault();finishBeerDrag(false)}});
+beerOrderList.addEventListener('keydown',e=>{
+  const handle=e.target.closest('.beer-order-handle');
+  if(!handle||!beerOrderAllowed()||beerDrag||!['ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();
+  const id=handle.closest('.beer-row').dataset.beerId,ids=beerOrderIds(),index=ids.indexOf(id),target=index+(e.key==='ArrowUp'?-1:1);
+  if(target<0||target>=ids.length)return;
+  [ids[index],ids[target]]=[ids[target],ids[index]];void persistBeerOrder(ids,id);
+});
+$('#beerSearch').addEventListener('input',renderBeers);$('#beerLogisticsFilter').addEventListener('change',renderBeers);
 function renderRecent(){const el=$('#recentBeers');el.replaceChildren();beers.slice(0,5).forEach(b=>el.append(beerRow(b,true)))}
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function orderStatusLabel(v){return {awaiting_payment:'Aguardando pagamento',paid:'Pago',preparing:'Separando',ready:'Pronto',out_for_delivery:'Saiu para entrega',completed:'Concluído',cancelled:'Cancelado'}[v]||v||'Novo'}
@@ -415,7 +531,7 @@ function readUnitLogistics(){return Object.fromEntries(Object.entries(unitFields
 $('#fUnitPackage').addEventListener('change',updateUnitShippingHint);
 $('#fVolume').addEventListener('input',updateUnitShippingHint);
 $('#suggestUnitWeight').addEventListener('click',()=>{const suggestion=suggestedUnitWeight();if(suggestion!==null)$('#fUnitWeight').value=String(suggestion)});
-function openEditor(b=null){$('#beerForm').reset();$$('input[name=tag]').forEach(x=>x.checked=false);editorMedia=mediaFromBeer(b);renderEditorMedia();$('#deactivateBtn').hidden=!b;$('#deleteBeerBtn').hidden=!b;$('#editorTitle').textContent=b?'Editar cerveja':'Nova cerveja';val('#beerId',b?.id);val('#fBrand',b?.brand);val('#fName',b?.name);val('#fTitle',b?.title);val('#fSubtitle',b?.subtitle);val('#fStyle',b?.style);val('#fBrewery',b?.brewery);val('#fVolume',b?.volume);for(const [key,selector] of Object.entries(unitFields))val(selector,b?.[key]);updateUnitShippingHint();val('#fPrice',b?.price);val('#fPurchaseCost',b?.purchase_cost);updateBeerMargin();val('#fAbv',b?.abv);val('#fIbu',b?.ibu);val('#fHops',b?.hops);val('#fSort',b?.sort_order??beers.length+1);val('#fIntensity',b?.intensity||'🟢 Leve');val('#fBitterness',b?.bitterness||'🟢 Muito baixo');val('#fStockQty',b?.stock_quantity);val('#fStock',b?.stock_status||'in_stock');$('#fActive').checked=b?.active!==false;$('#fFeatured').checked=b?.featured===true;$('#fPreLaunch').checked=b?.is_pre_launch===true;val('#fPickupDate',b?.pickup_date||'');syncPreLaunchFields();val('#fProfile',b?.profile);val('#fRecommendation',b?.recommendation);val('#fDescription',b?.description);msg($('#editorMsg'),'');msg($('#mediaSelectionMsg'),'');dlg.showModal();if(b)loadTags(b.id)}
+function openEditor(b=null){$('#beerForm').reset();$$('input[name=tag]').forEach(x=>x.checked=false);editorMedia=mediaFromBeer(b);renderEditorMedia();$('#deactivateBtn').hidden=!b;$('#deleteBeerBtn').hidden=!b;$('#editorTitle').textContent=b?'Editar cerveja':'Nova cerveja';val('#beerId',b?.id);val('#fBrand',b?.brand);val('#fName',b?.name);val('#fTitle',b?.title);val('#fSubtitle',b?.subtitle);val('#fStyle',b?.style);val('#fBrewery',b?.brewery);val('#fVolume',b?.volume);for(const [key,selector] of Object.entries(unitFields))val(selector,b?.[key]);updateUnitShippingHint();val('#fPrice',b?.price);val('#fPurchaseCost',b?.purchase_cost);updateBeerMargin();val('#fAbv',b?.abv);val('#fIbu',b?.ibu);val('#fHops',b?.hops);val('#fIntensity',b?.intensity||'🟢 Leve');val('#fBitterness',b?.bitterness||'🟢 Muito baixo');val('#fStockQty',b?.stock_quantity);val('#fStock',b?.stock_status||'in_stock');$('#fActive').checked=b?.active!==false;$('#fFeatured').checked=b?.featured===true;$('#fPreLaunch').checked=b?.is_pre_launch===true;val('#fPickupDate',b?.pickup_date||'');syncPreLaunchFields();val('#fProfile',b?.profile);val('#fRecommendation',b?.recommendation);val('#fDescription',b?.description);msg($('#editorMsg'),'');msg($('#mediaSelectionMsg'),'');dlg.showModal();if(b)loadTags(b.id)}
 async function loadTags(id){try{const tags=await req(`/rest/v1/beer_tags?beer_id=eq.${encodeURIComponent(id)}&select=tag`);const set=new Set(tags.map(t=>t.tag));$$('input[name=tag]').forEach(x=>x.checked=set.has(x.value))}catch(err){msg($('#editorMsg'),err.message,'error')}}
 $('#deleteBeerBtn').addEventListener('click',async()=>{const id=$('#beerId').value,name=$('#fName').value.trim();if(!id||!window.confirm(`Excluir a cerveja “${name}”? Essa ação não pode ser desfeita.`))return;const button=$('#deleteBeerBtn');button.disabled=true;try{await deleteBeerPreservingOrders(id,name);window.location.reload()}catch(err){msg($('#editorMsg'),'Não foi possível excluir. Verifique se esta cerveja está vinculada a pedidos ou kits. '+err.message,'error');button.disabled=false}});$('#newBeerBtn').addEventListener('click',()=>openEditor());$('#newBeerTop').addEventListener('click',()=>openEditor());$('#closeDialog').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 function filePreview(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Não foi possível ler '+file.name+'. Tente salvar a imagem como JPG, PNG ou WEBP.'));reader.readAsDataURL(file)})}
@@ -423,7 +539,7 @@ $('#fMedia').addEventListener('change',async e=>{const input=e.currentTarget;con
 async function uploadMedia(file,slug){if(!file)return null;const isVideo=file.type.startsWith('video/');const limit=isVideo?40*1024*1024:5*1024*1024;if(file.size>limit)throw new Error(isVideo?'O vídeo ultrapassa 40 MB.':'A imagem ultrapassa 5 MB.');const ext=(file.name.split('.').pop()||(isVideo?'mp4':'webp')).toLowerCase();const path=`${slug}-${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;await req(`/storage/v1/object/beer-images/${encodeURIComponent(path)}`,{method:'POST',body:file,headers:{'Content-Type':file.type||'application/octet-stream','x-upsert':'false'}});return `${URL}/storage/v1/object/public/beer-images/${path}`}
 function slugifyBeer(value){return String(value||'cerveja').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'cerveja'}
 function availableBeerSlug(base,ignoreId=null){const root=slugifyBeer(base);let candidate=root,n=2;const used=new Set(beers.filter(b=>b.id!==ignoreId).map(b=>String(b.slug||'').toLowerCase()));while(used.has(candidate.toLowerCase()))candidate=`${root}-${n++}`;return candidate}
-$('#beerForm').addEventListener('submit',async e=>{e.preventDefault();const out=$('#editorMsg');msg(out,'Salvando…');try{const existingId=$('#beerId').value||null;const existing=existingId?beers.find(b=>b.id===existingId):null;if($('#fPreLaunch').checked&&!$('#fPickupDate').value)throw new Error('Informe a data para retirada do pré-lançamento.');if($('#fFeatured').checked&&$('#fActive').checked){const selected=await req('/rest/v1/beers?select=id&featured=eq.true&active=eq.true');if(selected.filter(b=>b.id!==existingId).length>=8)throw new Error('A geladeira comporta 8 rótulos. Desmarque outro rótulo antes de adicionar este.');}const name=$('#fName').value.trim();const title=name;const slug=existing?.slug||availableBeerSlug(title||name,existingId);const uploaded=[];for(const m of editorMedia){let url=m.url;if(m.file)url=await uploadMedia(m.file,slug);if(url)uploaded.push({url,type:m.type})}const cover=uploaded[0]||null;const image=(cover?.type==='image'?cover:uploaded.find(m=>m.type==='image'))?.url||null;const body={...readUnitLogistics(),slug,brand:$('#fBrewery').value.trim(),name,title,subtitle:$('#fStyle').value.trim(),style:$('#fStyle').value.trim(),brewery:$('#fBrewery').value.trim(),volume:$('#fVolume').value.trim(),price:$('#fPrice').value===''?null:Number($('#fPrice').value),abv:$('#fAbv').value.trim(),ibu:existing?.ibu||'',hops:existing?.hops||'',description:existing?.description||'',intensity:existing?.intensity||'',bitterness:existing?.bitterness||'',profile:existing?.profile||'',recommendation:existing?.recommendation||'',image_url:image,media_urls:uploaded,image_alt:title||name,signal:Number(existing?.signal)||0,featured:$('#fFeatured').checked,active:$('#fActive').checked,stock_quantity:$('#fStockQty').value===''?null:Number($('#fStockQty').value),stock_status:$('#fStock').value,sort_order:Number($('#fSort').value)||0,order_name:title||name,is_pre_launch:$('#fPreLaunch').checked,pickup_date:$('#fPreLaunch').checked?($('#fPickupDate').value||null):null};let beerId=existingId;if(existingId)await req(`/rest/v1/beers?id=eq.${encodeURIComponent(existingId)}`,{method:'PATCH',body,headers:{Prefer:'return=minimal'}});else{const created=await req('/rest/v1/beers',{method:'POST',body,headers:{Prefer:'return=representation'}});beerId=created[0].id}await saveBeerPurchaseCost(beerId);await req(`/rest/v1/beer_tags?beer_id=eq.${encodeURIComponent(beerId)}`,{method:'DELETE'});const tags=$$('input[name=tag]:checked').map(x=>({beer_id:beerId,tag:x.value}));if(tags.length)await req('/rest/v1/beer_tags',{method:'POST',body:tags,headers:{Prefer:'return=minimal'}});await loadBeers();msg(out,'Cerveja salva e catálogo atualizado.','success');setTimeout(()=>dlg.close(),650)}catch(err){msg(out,err.message,'error')}});
+$('#beerForm').addEventListener('submit',async e=>{e.preventDefault();const out=$('#editorMsg');msg(out,'Salvando…');try{const existingId=$('#beerId').value||null;const existing=existingId?beers.find(b=>b.id===existingId):null;if($('#fPreLaunch').checked&&!$('#fPickupDate').value)throw new Error('Informe a data para retirada do pré-lançamento.');if($('#fFeatured').checked&&$('#fActive').checked){const selected=await req('/rest/v1/beers?select=id&featured=eq.true&active=eq.true');if(selected.filter(b=>b.id!==existingId).length>=8)throw new Error('A geladeira comporta 8 rótulos. Desmarque outro rótulo antes de adicionar este.');}const name=$('#fName').value.trim();const title=name;const slug=existing?.slug||availableBeerSlug(title||name,existingId);const uploaded=[];for(const m of editorMedia){let url=m.url;if(m.file)url=await uploadMedia(m.file,slug);if(url)uploaded.push({url,type:m.type})}const cover=uploaded[0]||null;const image=(cover?.type==='image'?cover:uploaded.find(m=>m.type==='image'))?.url||null;const body={...readUnitLogistics(),slug,brand:$('#fBrewery').value.trim(),name,title,subtitle:$('#fStyle').value.trim(),style:$('#fStyle').value.trim(),brewery:$('#fBrewery').value.trim(),volume:$('#fVolume').value.trim(),price:$('#fPrice').value===''?null:Number($('#fPrice').value),abv:$('#fAbv').value.trim(),ibu:existing?.ibu||'',hops:existing?.hops||'',description:existing?.description||'',intensity:existing?.intensity||'',bitterness:existing?.bitterness||'',profile:existing?.profile||'',recommendation:existing?.recommendation||'',image_url:image,media_urls:uploaded,image_alt:title||name,signal:Number(existing?.signal)||0,featured:$('#fFeatured').checked,active:$('#fActive').checked,stock_quantity:$('#fStockQty').value===''?null:Number($('#fStockQty').value),stock_status:$('#fStock').value,...(existingId?{}:{sort_order:nextBeerSortOrder()}),order_name:title||name,is_pre_launch:$('#fPreLaunch').checked,pickup_date:$('#fPreLaunch').checked?($('#fPickupDate').value||null):null};let beerId=existingId;if(existingId)await req(`/rest/v1/beers?id=eq.${encodeURIComponent(existingId)}`,{method:'PATCH',body,headers:{Prefer:'return=minimal'}});else{const created=await req('/rest/v1/beers',{method:'POST',body,headers:{Prefer:'return=representation'}});beerId=created[0].id}await saveBeerPurchaseCost(beerId);await req(`/rest/v1/beer_tags?beer_id=eq.${encodeURIComponent(beerId)}`,{method:'DELETE'});const tags=$$('input[name=tag]:checked').map(x=>({beer_id:beerId,tag:x.value}));if(tags.length)await req('/rest/v1/beer_tags',{method:'POST',body:tags,headers:{Prefer:'return=minimal'}});await loadBeers();msg(out,'Cerveja salva e catálogo atualizado.','success');setTimeout(()=>dlg.close(),650)}catch(err){msg(out,err.message,'error')}});
 $('#deactivateBtn').addEventListener('click',async()=>{const id=$('#beerId').value;if(!id)return;try{await req(`/rest/v1/beers?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',body:{active:false},headers:{Prefer:'return=minimal'}});await loadBeers();dlg.close();msg(appMsg,'Cerveja desativada.','success')}catch(err){msg($('#editorMsg'),err.message,'error')}});
 (async()=>{try{const raw=localStorage.getItem('cd_admin_session');if(!raw)return;session=JSON.parse(raw);if(!session?.access_token)return clearSession();if(session.expires_at&&Date.now()/1000>session.expires_at-30)await refresh();await enter()}catch{clearSession()}})();
 })();

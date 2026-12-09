@@ -1179,3 +1179,21 @@ dialog.consignment-dialog>form>.consignment-actions{position:sticky;bottom:-24px
 
 /* Dados unitários para o cálculo de frete de cervejas avulsas */
 .beer-unit-logistics{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;margin:8px 0}.beer-unit-logistics legend{color:var(--gold);font-weight:700}.beer-unit-logistics .form-grid{margin-bottom:12px}.beer-unit-logistics small{display:block;color:var(--muted)}.unit-logistics-status{display:inline-block;width:fit-content;padding:3px 8px;border:1px solid currentColor;border-radius:6px;font-size:.85rem;margin:4px 0}.unit-logistics-status.complete{color:var(--ok)}.unit-logistics-status.pending{color:#e6bb70}#beerLogisticsFilter{max-width:100%}
+
+/* Reordenação do catálogo */
+.beer-order-help{font-size:13px;line-height:1.5;margin:10px 0 4px}
+.beer-order-message:empty{display:none}
+#beerList .beer-row{grid-template-columns:90px minmax(0,1fr) auto auto}
+#beerList .beer-reorder-media{display:flex;align-items:center;gap:7px;min-width:0}
+#beerList .beer-order-handle{flex:0 0 32px;display:grid;place-items:center;width:32px;height:44px;padding:0;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:28px;line-height:1;cursor:grab;touch-action:none;user-select:none}
+#beerList .beer-order-handle:hover:not(:disabled),#beerList .beer-order-handle:focus-visible{color:var(--gold);border-color:var(--gold);outline:2px solid var(--gold);outline-offset:2px}
+#beerList .beer-order-handle:disabled{opacity:.32;cursor:default}
+#beerList.beer-order-active,#beerList.beer-order-active *{cursor:grabbing!important;user-select:none}
+#beerList .beer-order-dragging{background:rgba(154,202,60,.10);outline:2px dashed var(--gold);outline-offset:-2px;border-radius:10px}
+#beerList[aria-busy=true]{opacity:.65}
+@media(max-width:560px){
+  #beerList .beer-row{grid-template-columns:46px minmax(0,1fr) auto!important}
+  #beerList .beer-reorder-media{flex-direction:column;gap:5px}
+  #beerList .beer-order-handle{flex:0 0 40px;width:40px;height:40px}
+  #beerList .beer-row-actions{grid-column:2/-1}
+}

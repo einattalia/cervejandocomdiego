@@ -9,7 +9,7 @@
    Admin | Cervejando com Diego
   </title>
   <link href="/assets/favicon.png?v=22" rel="icon"/>
-  <link href="/admin/admin.css?v=47-logistica-unitaria" rel="stylesheet"/>
+  <link href="/admin/admin.css?v=48-ordem-cervejas" rel="stylesheet"/>
  <style>[hidden],#beerDialog #beerForm label[hidden],#beerDialog #beerForm fieldset[hidden]{display:none!important} :root{--gold:#9aca3c;--bg:#0b0b0b;--panel:#151515;--card:#202020;--text:#fff;--muted:#bdbdbd;--line:#333} input[type=checkbox]{accent-color:#9aca3c}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"/>
 </head>
@@ -235,6 +235,8 @@
         <input id="beerSearch" placeholder="Buscar rótulo ou cervejaria…" type="search"/>
         <label>Logística <select id="beerLogisticsFilter"><option value="">Todas</option><option value="pending">Dados logísticos pendentes</option><option value="complete">Dados logísticos preenchidos</option></select></label>
        </div>
+       <p id="beerOrderHelp" class="beer-order-help muted">Arraste pelo ícone de seis pontos para mudar a ordem das cervejas no catálogo. A nova sequência é salva automaticamente.</p>
+       <p class="message beer-order-message" id="beerOrderMsg" role="status" aria-live="polite"></p>
        <div class="beer-list" id="beerList">
        </div>
       </section>
@@ -541,11 +543,6 @@
       Lúpulos
       <input id="fHops"/>
      </label>
-     <label>
-      Posição no catálogo
-      <input id="fSort" min="0" type="number"/>
-      <small class="field-help">Números menores aparecem primeiro.</small>
-     </label>
      <label hidden>
       Intensidade
       <select id="fIntensity">
@@ -627,7 +624,7 @@
      <p id="unitShippingHint" class="muted" aria-live="polite"></p>
      <small>Os valores sugeridos são estimativas. Confira o peso e as medidas reais antes de liberar o envio. Garrafas de vidro exigem proteção específica.</small>
     </fieldset>
-    <p id="fridgeHelp" class="muted">Marque até 8 rótulos ativos. A geladeira mostra 4 por prateleira, seguindo o campo Posição no catálogo.</p>
+    <p id="fridgeHelp" class="muted">Marque até 8 rótulos ativos. A geladeira mostra 4 por prateleira, seguindo a ordem definida na lista de Cervejas.</p>
     <label hidden>
      Perfil
      <input id="fProfile"/>
@@ -896,7 +893,7 @@
   </dialog>
     <script defer="" src="/admin/consignment.js?v=2">
   </script>
-     <script defer="" src="/admin/admin.js?v=26.2-logistica-unitaria">
+     <script defer="" src="/admin/admin.js?v=26.3-ordem-cervejas">
   </script>
  </body>
 </html>
