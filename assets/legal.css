@@ -34,3 +34,5 @@ body.theme-light #contato .footer-links a,body.theme-light #contato nav.legal-li
 #legalConsent .legal-consent-actions button:hover,#legalConsent .legal-consent-actions button:focus-visible{background:#9aca3c!important;color:#161a12!important}
 
 #contato .footer-policy-column > .footer-column-title{width:100%;text-align:center!important}
+
+@media(max-width:560px){#contato .footer-business > .footer-column-title{width:100%;text-align:center!important}}
