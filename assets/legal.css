@@ -2,7 +2,7 @@
 
 /* Compact legal footer, independent from the navigation header. */
 footer#contato{padding:24px 0 14px!important}
-#contato .footer-compact-grid{box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px 56px;width:min(94%,960px);max-width:960px;margin:0 auto;padding:0;color:#c5c5c5;text-align:left}
+#contato .footer-compact-grid{box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px 36px;width:min(94%,960px);max-width:960px;margin:0 auto;padding:0;color:#c5c5c5;text-align:left}
 #contato .footer-business,#contato .footer-policy-column{min-width:0;text-align:left}
 #contato .footer-column-title{display:block;color:#9aca3c!important;font-size:14px!important;font-weight:700;line-height:1.3;margin:0 0 9px}
 #contato .footer-slogan{font-size:12px!important;line-height:1.4;margin:0 0 14px;color:#a9a9a9}
@@ -19,6 +19,9 @@ body.theme-light #contato .footer-column-title{color:#38591a!important}
 body.theme-light #contato .footer-compact-grid,body.theme-light #contato .footer-slogan,body.theme-light #contato #legalSupplier,body.theme-light #contato .footer-compact-bottom{color:#404040!important}
 body.theme-light #contato .footer-links a,body.theme-light #contato nav.legal-links a,body.theme-light #contato nav.legal-links button{color:#404040!important}
 @media(max-width:560px){footer#contato{padding:20px 0 13px!important}#contato .footer-compact-grid{grid-template-columns:1fr;gap:18px;width:90%}#contato .footer-compact-bottom{width:90%;align-items:flex-start;flex-direction:column;gap:5px;margin-top:18px}}
+/* Four links per column, in reading order. */
+#contato nav.legal-links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(4,auto)!important;grid-auto-flow:column!important;gap:5px 18px!important;align-items:start!important;justify-content:stretch!important;width:100%!important}
+@media(max-width:560px){#contato nav.legal-links{gap:5px 12px!important}}
 /* Non-blocking, smaller consent notice with equal choices. */
 #legalConsent.legal-consent{box-sizing:border-box;position:fixed!important;left:14px!important;right:auto!important;bottom:14px!important;width:min(340px,calc(100vw - 28px))!important;max-width:340px!important;padding:11px 12px!important;border:1px solid #718d42!important;border-radius:9px!important;background:#161a12!important;color:#f0f0f0!important;box-shadow:0 7px 20px #0004!important;font-family:Poppins,Arial,sans-serif!important;font-size:12px!important;line-height:1.45!important;text-align:left}
 #legalConsent.legal-consent[hidden]{display:none!important}
