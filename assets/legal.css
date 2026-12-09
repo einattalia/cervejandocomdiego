@@ -1,13 +1,31 @@
 .legal-links{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}.legal-links a,.legal-links button,.legal-inline-link{color:inherit;text-decoration:underline;text-underline-offset:3px}.legal-links button{background:none;border:0;font:inherit;cursor:pointer;padding:0}.legal-footer{padding:20px 0;border-top:1px solid #7775;display:grid;gap:12px;font-size:.86rem}.legal-footer strong{font-weight:700}.legal-footer p{margin:0;white-space:pre-line}.legal-consent{position:fixed;bottom:14px;left:14px;right:14px;max-width:640px;z-index:1000;padding:18px;border:1px solid #9aca3c;border-radius:12px;background:#161a12;color:#fff;box-shadow:0 12px 36px #0005;font:14px/1.5 Poppins,Arial,sans-serif}.legal-consent[hidden]{display:none}.legal-consent h2{font:700 18px/1.3 Poppins,Arial,sans-serif;margin:0 0 8px;color:#fff}.legal-consent p{margin:0 0 12px}.legal-consent a{color:#c7e98b}.legal-consent-actions{display:flex;flex-wrap:wrap;gap:8px}.legal-consent-actions button{border:1px solid #9aca3c;background:transparent;color:#fff;border-radius:8px;padding:10px 14px;cursor:pointer;font:600 14px Poppins,Arial,sans-serif}.legal-consent-actions button:last-child{background:#9aca3c;color:#172000}.policy-main{max-width:900px;margin:auto;padding:30px 22px 70px}.policy-main h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.12;margin:24px 0 10px}.policy-main nav{margin:28px 0;padding:20px 0;border-block:1px solid #7775}.policy-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:1rem}.policy-date{color:#77845f}.policy-back{color:inherit}.policy-body{margin:0;background:#f7f7f1;color:#20251c;font:15px/1.6 Poppins,Arial,sans-serif}.policy-main .legal-links{font-size:14px}.policy-main .legal-links a{color:#3c5b18}.policy-main a:focus-visible,.legal-consent button:focus-visible{outline:3px solid #9aca3c;outline-offset:3px}
-/* The header's mobile navigation rules must never hide the legal footer. */
-footer .legal-footer{max-width:1200px;margin:0 auto;padding:24px 0 20px;gap:16px;text-align:left;color:#bfbfbf}
-footer .legal-footer>strong{color:#9aca3c;font-size:1rem;letter-spacing:.02em}
-footer nav.legal-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:0;width:100%;align-items:start}
-footer .legal-links a,footer .legal-links button{display:block!important;color:inherit;text-decoration:none;text-align:left;line-height:1.5;font-size:.83rem;overflow-wrap:anywhere}
-footer .legal-links a:hover,footer .legal-links button:hover{color:#9aca3c;text-decoration:underline}
-footer .legal-links a:focus-visible,footer .legal-links button:focus-visible{outline:2px solid #9aca3c;outline-offset:3px}
-footer #legalSupplier{font-size:.78rem;border-top:1px solid #7775;padding-top:14px;line-height:1.65;overflow-wrap:anywhere}
-footer .legal-footer>p:last-child{font-size:.78rem;color:inherit}
-body.theme-light footer .legal-footer{color:#404040}body.theme-light footer .legal-footer>strong{color:#38591a}
-@media(max-width:720px){footer nav.legal-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 18px}footer .legal-footer{padding-block:20px}}
-@media(max-width:360px){footer nav.legal-links{grid-template-columns:1fr}}
+
+/* Compact legal footer, independent from the navigation header. */
+footer#contato{padding:24px 0 14px!important}
+#contato .footer-compact-grid{box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px 56px;width:min(94%,960px);max-width:960px;margin:0 auto;padding:0;color:#c5c5c5;text-align:left}
+#contato .footer-business,#contato .footer-policy-column{min-width:0;text-align:left}
+#contato .footer-column-title{display:block;color:#9aca3c!important;font-size:14px!important;font-weight:700;line-height:1.3;margin:0 0 9px}
+#contato .footer-slogan{font-size:12px!important;line-height:1.4;margin:0 0 14px;color:#a9a9a9}
+#contato .footer-links,#contato nav.legal-links{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:5px!important;margin:0!important;padding:0!important;position:static!important;width:auto!important;white-space:normal!important}
+#contato .footer-links a,#contato nav.legal-links a,#contato nav.legal-links button{display:block!important;color:#c5c5c5!important;font-size:12px!important;font-weight:400;line-height:1.5;text-align:left;text-decoration:none!important;overflow-wrap:anywhere;max-width:100%;margin:0!important;padding:0!important}
+#contato .footer-links a:hover,#contato nav.legal-links a:hover,#contato nav.legal-links button:hover{color:#9aca3c!important;text-decoration:underline!important}
+#contato a:focus-visible,#contato button:focus-visible{outline:2px solid #9aca3c;outline-offset:3px}
+#contato #legalSupplier{font-size:11px!important;padding-top:12px;margin:12px 0 0;border-top:1px solid #7775;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;color:#a9a9a9}
+#contato .footer-compact-bottom{box-sizing:border-box;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 15px;width:min(94%,960px);max-width:960px;margin:19px auto 0;padding:12px 0 0;border-top:1px solid #7775;color:#a9a9a9;text-align:left;font-size:11px!important;line-height:1.5}
+#contato .footer-compact-bottom .footer-age-notice{margin:0!important;white-space:normal}
+#contato .footer-compact-bottom .developer-credit{margin:0!important;padding:0!important;color:inherit;text-align:left;font-size:11px!important;line-height:1.5}
+#contato .footer-compact-bottom .developer-credit a{color:inherit!important;font-size:inherit!important}
+body.theme-light #contato .footer-column-title{color:#38591a!important}
+body.theme-light #contato .footer-compact-grid,body.theme-light #contato .footer-slogan,body.theme-light #contato #legalSupplier,body.theme-light #contato .footer-compact-bottom{color:#404040!important}
+body.theme-light #contato .footer-links a,body.theme-light #contato nav.legal-links a,body.theme-light #contato nav.legal-links button{color:#404040!important}
+@media(max-width:560px){footer#contato{padding:20px 0 13px!important}#contato .footer-compact-grid{grid-template-columns:1fr;gap:18px;width:90%}#contato .footer-compact-bottom{width:90%;align-items:flex-start;flex-direction:column;gap:5px;margin-top:18px}}
+/* Non-blocking, smaller consent notice with equal choices. */
+#legalConsent.legal-consent{box-sizing:border-box;position:fixed!important;left:14px!important;right:auto!important;bottom:14px!important;width:min(340px,calc(100vw - 28px))!important;max-width:340px!important;padding:11px 12px!important;border:1px solid #718d42!important;border-radius:9px!important;background:#161a12!important;color:#f0f0f0!important;box-shadow:0 7px 20px #0004!important;font-family:Poppins,Arial,sans-serif!important;font-size:12px!important;line-height:1.45!important;text-align:left}
+#legalConsent.legal-consent[hidden]{display:none!important}
+#legalConsent.legal-consent h2{font-family:Poppins,Arial,sans-serif!important;font-size:13px!important;line-height:1.3!important;font-weight:600!important;color:#f0f0f0!important;letter-spacing:normal!important;text-transform:none!important;margin:0 0 5px!important;padding:0!important}
+#legalConsent.legal-consent h2:before,#legalConsent.legal-consent h2:after{display:none!important;content:none!important}
+#legalConsent.legal-consent p{margin:0 0 8px!important;font-family:Poppins,Arial,sans-serif!important;font-size:11.5px!important;line-height:1.5!important;font-weight:400!important;color:#e5e5e5!important;letter-spacing:normal!important}
+#legalConsent.legal-consent a{color:#bfe57e!important;font-size:inherit!important;text-decoration:underline}
+#legalConsent .legal-consent-actions{display:flex!important;flex-wrap:nowrap!important;gap:6px!important}
+#legalConsent .legal-consent-actions button{box-sizing:border-box;flex:1;min-width:0;min-height:36px!important;padding:6px 5px!important;border:1px solid #9aca3c!important;background:transparent!important;color:#ebf7d8!important;border-radius:6px!important;font-family:Poppins,Arial,sans-serif!important;font-size:11px!important;font-weight:600!important;line-height:1.3!important;text-transform:none!important;letter-spacing:normal!important;white-space:normal!important;box-shadow:none!important}
+#legalConsent .legal-consent-actions button:hover,#legalConsent .legal-consent-actions button:focus-visible{background:#9aca3c!important;color:#161a12!important}

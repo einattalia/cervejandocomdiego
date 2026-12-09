@@ -2244,7 +2244,7 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
   box-shadow:none!important;
 }
 </style>
-<link rel="stylesheet" href="/assets/legal.css?v=1"/>
+<link rel="stylesheet" href="/assets/legal.css?v=3"/>
 </head>
 <body class="theme-light">
 <section id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageQuestion">
@@ -2476,22 +2476,29 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 </dialog>
 </main>
 <footer id="contato">
-<div class="shell footer-inner">
-<div><span>© Cervejando com Diego</span><span class="footer-age-notice"><strong>18+</strong> Venda proibida para menores de 18 anos. Beba com moderação.</span></div>
+<div class="shell footer-compact-grid">
+<section class="footer-business" aria-label="Atendimento e informações do fornecedor">
+<strong class="footer-column-title">Cervejando com Diego</strong>
+<p class="footer-slogan">Beba menos, beba melhor.</p>
 <div class="footer-links">
 <a aria-label="Abrir Instagram @cervejandocomdiego em nova aba" href="https://www.instagram.com/cervejandocomdiego/" rel="noopener noreferrer" target="_blank">@cervejandocomdiego</a>
 <a aria-label="Abrir WhatsApp do Diegão em nova aba" href="https://wa.me/5516997927171" rel="noopener noreferrer" target="_blank">(16) 99792-7171</a>
 <a aria-label="Enviar e-mail para Cervejando com Diego" href="https://mail.google.com/mail/?view=cm&fs=1&to=contato%40cervejandocomdiego.com.br" rel="noopener noreferrer" target="_blank">contato@cervejandocomdiego.com.br</a>
 </div>
-</div>
-<section class="shell legal-footer" aria-label="Políticas e informações legais"><strong>Políticas e informações legais</strong><nav class="legal-links" aria-label="Políticas"><a href="/politicas?tipo=privacidade">Política de Privacidade</a>
+<p id="legalSupplier" hidden></p>
+</section>
+<section class="footer-policy-column" aria-label="Políticas e informações legais">
+<strong class="footer-column-title">Políticas e informações legais</strong>
+<nav class="legal-links" aria-label="Políticas"><a href="/politicas?tipo=privacidade">Política de Privacidade</a>
 <a href="/politicas?tipo=termos">Termos e Condições de Compra</a>
 <a href="/politicas?tipo=trocas">Trocas e Devoluções</a>
 <a href="/politicas?tipo=entrega">Entrega e Frete</a>
 <a href="/politicas?tipo=cookies">Política de Cookies</a>
 <a href="/politicas?tipo=consumo">Consumo Responsável</a>
-<a href="/politicas?tipo=identificacao">Identificação do fornecedor</a><button type="button" data-cookie-preferences>Preferências de cookies</button></nav><p id="legalSupplier" hidden></p><p>Se beber, não dirija.</p></section>
-<p class="developer-credit"><a href="https://www.ameninadovideo016.com.br/" target="_blank" rel="noopener noreferrer">Desenvolvido pela AMDV-016</a></p>
+<a href="/politicas?tipo=identificacao">Identificação do fornecedor</a><button type="button" data-cookie-preferences>Preferências de cookies</button></nav>
+</section>
+</div>
+<div class="shell footer-compact-bottom"><span>© Cervejando com Diego</span><span class="footer-age-notice"><strong>18+</strong> Venda proibida para menores de 18 anos. Se beber, não dirija.</span><p class="developer-credit"><a href="https://www.ameninadovideo016.com.br/" target="_blank" rel="noopener noreferrer">Desenvolvido pela AMDV-016</a></p></div>
 </footer>
 <div id="beerModalMount"></div>
 
@@ -3602,7 +3609,7 @@ bootCervejandoSite().then(()=>{
   dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
 })();
 </script>
-<script src="/data/legal.js?v=1"></script><script src="data/checkout.js?v=24.3-legal"></script><script src="data/analytics.js?v=1.1-consent"></script>
+<script src="/data/legal.js?v=3"></script><script src="data/checkout.js?v=24.3-legal"></script><script src="data/analytics.js?v=1.1-consent"></script>
 <style>@keyframes fall{to{transform:translateY(900px) rotate(360deg)}}
 /* ===== CATÁLOGO EXPANDIDO v17.1 ===== */
 .feature-icon svg,.circle-btn svg{width:20px;height:20px;display:block}
