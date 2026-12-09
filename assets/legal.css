@@ -32,3 +32,5 @@ body.theme-light #contato .footer-links a,body.theme-light #contato nav.legal-li
 #legalConsent .legal-consent-actions{display:flex!important;flex-wrap:nowrap!important;gap:6px!important}
 #legalConsent .legal-consent-actions button{box-sizing:border-box;flex:1;min-width:0;min-height:36px!important;padding:6px 5px!important;border:1px solid #9aca3c!important;background:transparent!important;color:#ebf7d8!important;border-radius:6px!important;font-family:Poppins,Arial,sans-serif!important;font-size:11px!important;font-weight:600!important;line-height:1.3!important;text-transform:none!important;letter-spacing:normal!important;white-space:normal!important;box-shadow:none!important}
 #legalConsent .legal-consent-actions button:hover,#legalConsent .legal-consent-actions button:focus-visible{background:#9aca3c!important;color:#161a12!important}
+
+#contato .footer-policy-column > .footer-column-title{width:100%;text-align:center!important}
