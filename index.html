@@ -1974,7 +1974,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <style>
 .beer-art{position:relative}
 .prelaunch-badge{position:absolute;z-index:4;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:7px 12px;border-radius:999px;background:#9aca3c;color:#090909;font-family:"Barlow Condensed",sans-serif;font-size:.78rem;font-weight:900;letter-spacing:.07em;box-shadow:0 4px 16px rgba(0,0,0,.38)}
-.prelaunch-cart-message{margin:12px 0;padding:13px 14px;border:1px solid rgba(84,116,31,.42);border-radius:10px;background:#edf5dd;color:#202a15!important;font-size:.86rem;line-height:1.5}
+.prelaunch-cart-message{margin:2px 0 8px;padding:7px 9px;border:1px solid rgba(84,116,31,.42);border-radius:10px;background:#edf5dd;color:#202a15!important;font-size:.76rem;line-height:1.3}
 body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf5dd!important;border-color:rgba(84,116,31,.42)!important}
 .prelaunch-cart-message[hidden]{display:none}
 </style>
@@ -2518,7 +2518,6 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
 <button aria-label="Fechar pedido" id="cartClose" type="button">×</button>
 </div>
 <div class="cart-items" id="cartItems"></div>
-<p class="prelaunch-cart-message" id="prelaunchCartMessage" aria-live="polite" hidden></p>
 <div class="cart-empty" id="cartEmpty">Seu pedido ainda está vazio.</div>
 <fieldset class="delivery-check" id="deliveryChoice">
   <legend>Como você quer receber?</legend>
@@ -2530,6 +2529,7 @@ body.theme-light .prelaunch-cart-message{color:#202a15!important;background:#edf
   <div><span>Entrega</span><strong id="cartDeliveryFee">R$ 0,00</strong></div>
   <div class="cart-total"><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div>
 </div>
+<p class="prelaunch-cart-message" id="prelaunchCartMessage" aria-live="polite" hidden></p>
 <p class="cart-note">A entrega acrescenta R$ 10,00 ao pedido. Na retirada, não há taxa.</p>
 <div class="cart-actions">
 <button class="continue-btn" id="continueShopping" type="button">Continuar comprando</button>
